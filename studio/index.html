@@ -12,6 +12,15 @@ main{margin-left:var(--side)}header{height:65px;background:var(--card);border-bo
 @media(max-width:1020px){aside{display:none}main{margin:0}body.open aside{display:flex}body.open #shade{display:block;position:fixed;inset:0;z-index:23;background:#0b193866}header{height:58px}}
 @media(max-width:790px){.charts,.grid,.files{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.legend small{display:block}.charts{gap:16px}.tag span,.crumb,.crumb+.icon{display:none}#view{padding:20px 14px}.chart{padding:17px}.tools{padding:14px}.tools h2{width:100%}.stat b{font-size:26px}.stat small{font-size:11px}.title p{font-size:13px}.stat .box{width:25px;height:25px}.stat .line{font-size:12px}.barrow{font-size:12px}header{gap:6px}.donut{min-height:150px}.search{flex:1}.search input{width:100%}.foot{padding:10px}.pad{padding:15px}}
 @media(max-width:440px){.legend small{display:none}.ring b{font-size:19px}.stat{padding:12px}.stat .line{gap:2px}.sep{display:none}.stat .box .icon{width:15px}.segment button{font-size:11px;padding:5px 7px}.chart h2{font-size:15px}.barrow{font-size:11px}.tools .search{min-width:120px}.tag{display:none}.primary{padding:9px 11px}}
+.dl-name{font-size:13px;overflow-wrap:anywhere;margin:8px 0 16px;color:var(--mut)}
+.dl-link{display:inline-flex;justify-content:center;align-items:center;gap:8px;font-size:14px;font-weight:600;text-decoration:none;padding:11px 16px;border-radius:8px;min-height:42px}
+.dl-link:focus-visible{outline:3px solid #7b9eff;outline-offset:2px}
+#dl-state{line-height:1.5;font-size:13px;margin:12px 0}
+.dl-copy{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.dl-copy summary{font-weight:600;cursor:pointer;color:var(--blue)}
+.dl-copy select{flex:auto;max-width:100%}
+#paste-area{width:100%;height:96px;background:var(--soft);color:var(--ink);border:1px solid var(--line);padding:8px;border-radius:8px;white-space:pre;resize:vertical;margin-top:8px}
+#paste-area[hidden]{display:none}
 </style></head><body>
 <div id="shade" onclick="toggleMenu()"></div><aside id="nav"></aside><main><header id="head"></header><div id="view"></div></main><dialog id="modal"></dialog><div id="toast" role="status" hidden></div>
 <script>
@@ -56,7 +65,7 @@ function zip(parts){
  }
  return new Blob([...body,...dir,block(22,[[0,0x06054b50,4],[8,parts.size],[10,parts.size],[12,len,4],[16,pos,4]])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
 }
-function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+
 async function readBook(file){
  const parts=await unzip(file),read=n=>xml(dec.decode(parts.get(n)||fail('Missing workbook part '+n)));
  let wb=read('xl/workbook.xml'),rels=tags(read('xl/_rels/workbook.xml.rels'),'Relationship'),strings=parts.has('xl/sharedStrings.xml')?tags(read('xl/sharedStrings.xml'),'si').map(x=>tags(x,'t').map(t=>t.textContent).join('')):[];
@@ -294,10 +303,10 @@ function shell(){
  <div class="bottom">${btn('Help & guide','help()','help','nav')}<div class="user"><span class="avatar">SU</span><div>Local user<small>SOM workspace</small></div></div></div>`;
  $('head').innerHTML=ib('menu','Toggle navigation','toggleMenu()')+'<span class="sep"></span><span class="crumb">Workspace</span>'+icon('right')+'<b class="grow cut">'+navs[page]+'</b>'+(S.demo?badge('Demo data','warn'):'')+'<span class="tag">'+icon('lock')+'<span>Local processing</span></span><span class="sep"></span>'+ib(document.body.classList.contains('dark')?'sun':'moon','Toggle theme',"document.body.classList.toggle('dark');shell()")+ib('help','Help','help()')
 }
-function dialog(title,html){let d=$('modal');d.innerHTML='<div class="line"><h2>'+esc(title)+'</h2>'+ib('close','Close',"$('modal').close()")+'</div>'+html;d.showModal()}
+function dialog(title,html){let d=$('modal');d.innerHTML='<div class="line"><h2>'+esc(title)+'</h2>'+ib('close','Close',"$('modal').close()")+'</div>'+html;if(!d.open)d.showModal()}
 function workspace(){if(busy)return;dialog('Workspace','<p>Only the current session is held in memory. Download your changes before switching.</p>'+btn('Import workbooks','go(1)','upload','primary')+'<br>'+btn('Reset to sample data','resetDemo()','reset'))}
 function resetDemo(){if(busy)return;version++;S=demo();uploads=[];label='';restart();go(0)}
-function help(){dialog('Using SOM Studio',`<p>Start with <b>Data upload</b>. Load a SOM master in the original 33-column format, or build one from the SAP billing exports. Add the CC file to compare Tower and Track.</p><p>Exact matches use customer, device and product plus company and project when available. An 80% word overlap or a unique Track match is provisional. Click a line to choose a different eligible product. Export selected downloads checked matches. Export all includes every ratecard line for the loaded customer, even when you filter the table. The SOM draft leaves unresolved SAP fields blank.</p><p>WBS uses billable level 3 first, then level 1. Plant breaks ties. A single candidate with a plant mismatch is flagged. Historical billing is a starting point. Confirm missing fields and HRQ values before migration.</p><p>Imports stay in this browser tab. Refresh clears your files and decisions. No data is sent to SAP.</p>`+btn('Open data upload','go(1)','upload','primary'))}
+function help(){dialog('Using SOM Studio',`<p>Start with <b>Data upload</b>. Load a SOM master in the original 33-column format, or build one from the SAP billing exports. Add the CC file to compare Tower and Track.</p><p>Exact matches use customer, device and product plus company and project when available. An 80% word overlap or a unique Track match is provisional. Click a line to choose a different eligible product. Export selected downloads checked matches. If downloads are blocked, open the saved HTML file directly in Chrome or Edge. You can also copy each sheet from the export window into Excel. Export all includes every ratecard line for the loaded customer, even when you filter the table. The SOM draft leaves unresolved SAP fields blank.</p><p>WBS uses billable level 3 first, then level 1. Plant breaks ties. A single candidate with a plant mismatch is flagged. Historical billing is a starting point. Confirm missing fields and HRQ values before migration.</p><p>Imports stay in this browser tab. Refresh clears your files and decisions. No data is sent to SAP.</p>`+btn('Open data upload','go(1)','upload','primary'))}
 function title(t,p,buttons=''){return '<div class="title"><div><h1>'+t+'</h1><p>'+p+'</p></div><div class="flex wrap">'+buttons+'</div></div>'}
 function segments(){return '<div class="segment">'+btn('All lines','scopeChange(false)','',positive?'':'on')+btn('Qty > 0','scopeChange(true)','',positive?'on':'')+'</div>'}
 function scopeChange(x){positive=x;offset=0;render()}
@@ -416,7 +425,8 @@ function exportList(){return reports.map(([id,t,desc])=>'<div class="item"><span
 function canSave(id){return id==='selected'?picked.size>0:id==='positive'?[...picked].some(i=>+S.links[i].qty>0):id==='requests'?S.links.some(todo):['all','rate'].includes(id)?S.links.length>0:id==='wbs'?S.master.some(hasGap):true}
 const hasGap=x=>!x.v[24]||/WBS plant/.test(x.issue);
 function exportMenu(){dialog('Export Excel',exportList())}
-function report(id){
+function report(id){return workbook(reportSheets(id))}
+function reportSheets(id){
  let map=new Map();for(let i of picked){let c=S.links[i];if(c.idx>=0)map.set(c.idx,c)}
  const sheets=[],add=(name,data)=>sheets.push({name,data,widths:data[0].map((h,i)=>Math.max(14,Math.min(54,Math.max(...data.slice(0,1000).map(r=>str(r[i]).length+5)))))});
  let output=[schema],audit=[['Output row','Product','Project','Plant','WBS','WBS method','WBS plant','Warnings','Source','Billing items','VBRK rows','VBAP rows','PRPS row','PROJ row','CC line','Match']];
@@ -459,10 +469,101 @@ function report(id){
  add('Session',[['Time','Activity'],...logs]);
  add('Notes',[['Scope','Details'],['Customer',S.name+' / '+S.bp],['Input',S.demo?'Synthetic demonstration':S.files||'Local Excel files'],['Validation','Preliminary only. Confirm HRQ values, classification and missing fields before migration.'],['Selection','Only selected mappings are overlaid. Existing master values are retained when no CC value was supplied.'],['WBS','For SAP exports use billable level 3 before level 1, then plant for ties.'],['Dates','Ambiguous numeric dates are checked in both orders. Conflicting partner values remain blank.']])
  }
- return workbook(sheets)
+ return sheets
 }
-function save(id){
- try{if(!canSave(id))return;let blob=report(id);download(blob,(S.demo?'Demo_':'')+'SOM_'+str(S.bp).replace(/[^a-z0-9_-]/gi,'')+'_'+id+'.xlsx');log('Exported '+reports.find(t=>t[0]===id)[1]);$('modal').close();notify(id==='all'?'Exported all '+count(S.links.length)+' ratecard lines.':'Excel file generated. If downloads are blocked, open the HTML in your browser.')}catch(e){dialog('Export error','<p>'+esc(e.message)+'</p>')}
+// A save dialog must be requested during the user gesture, before building a large workbook.
+const xlsxMime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+function canPickFile(){
+ try{return window.self===window.top&&typeof window.showSaveFilePicker==='function'}catch{return false}
+}
+function pickExcelFile(name){
+ return window.showSaveFilePicker({suggestedName:name,types:[{description:'Excel workbook',accept:{[xlsxMime]:['.xlsx']}}]})
+}
+async function writeExcel(handle,blob){
+ const stream=await handle.createWritable();
+ try{await stream.write(blob);await stream.close()}
+ catch(err){try{await stream.abort()}catch{}throw err}
+}
+function pasteText(data){
+ return data.map(row=>row.map(v=>{
+  const t=String(v??'').replace(/[\t\r\n]+/g,' ');
+  return typeof v==='string'&&/^\s*[=+@-]/.test(t)?"'"+t:t
+ }).join('\t')).join('\r\n')
+}
+let releaseExport=null;
+function showDownload(sheets,blob,name,reason,auto){
+ if(releaseExport)releaseExport();
+ let url='';
+ try{if(blob)url=URL.createObjectURL(blob)}catch{}
+ const embedded=window.self!==window.top;
+ const hint=embedded?'This preview may block downloads. Open the saved SOM Studio HTML file directly in Chrome or Edge, or copy the sheet below.':'If the file is missing, right-click the download link and choose “Save link as…”, or copy a sheet below.';
+ const title=url?'Excel workbook ready':'Copy to Excel';
+ const action=url?'<a id="xlsx-file" class="primary dl-link">'+icon('down')+'Download Excel</a>':'';
+ dialog(title,'<div class="dl-name">'+esc(name)+' · '+count(sheets[0].data.length-1)+' rows on the first sheet</div>'+
+ '<div class="flex wrap">'+action+(blob&&canPickFile()?'<button id="save-again">Save as…</button>':'')+'</div>'+
+ '<div id="dl-state" role="status"></div><p>'+esc(url?hint:'A download link is unavailable here. Copy each worksheet into Excel below.')+'</p>'+
+ '<details class="dl-copy" '+(embedded||!url?'open':'')+'><summary>Copy a sheet to Excel</summary><p>Choose a sheet, copy it and paste into cell A1 of a blank Excel worksheet. Repeat for each sheet. This copies values only.</p>'+
+ '<div class="flex wrap"><select aria-label="Worksheet" id="copy-sheet">'+sheets.map((s,i)=>'<option value="'+i+'">'+esc(s.name)+' ('+count(s.data.length-1)+')</option>').join('')+'</select><button id="copy-data">Copy sheet</button></div>'+
+ '<textarea id="paste-area" aria-label="Sheet values" readonly hidden wrap="off"></textarea><div id="copy-state" role="status"></div></details>');
+ const panel=$('modal'),state=$('dl-state'),area=$('paste-area'),choice=$('copy-sheet'),msg=$('copy-state');
+ state.textContent=reason||'';
+ function release(){
+  if(url)URL.revokeObjectURL(url);
+  url='';panel.removeEventListener('close',release);
+  if(releaseExport===release)releaseExport=null;
+  if(panel.contains(area))panel.replaceChildren()
+ }
+ releaseExport=release;
+ panel.addEventListener('close',release);
+ choice.onchange=()=>{area.value='';area.hidden=true;msg.textContent=''};
+ $('copy-data').onclick=async()=>{
+  let text=pasteText(sheets[choice.selectedIndex].data);
+  area.value=text;area.hidden=false;area.focus();area.select();
+  try{await navigator.clipboard.writeText(text);msg.textContent='Copied. Paste into cell A1 in Excel.'}
+  catch{area.focus();area.select();msg.textContent='Text selected. Press Ctrl+C (Mac ⌘C), then paste into Excel.'}
+ };
+ const retry=$('save-again');
+ if(retry)retry.onclick=async()=>{
+  let handle;
+  try{
+   handle=await pickExcelFile(name);
+   await writeExcel(handle,blob);
+   state.textContent='Saved '+handle.name;log('Saved '+handle.name)
+  }catch(e){state.textContent=!handle&&e.name==='AbortError'?'Save cancelled.':('Could not save. '+e.message)}
+ };
+ if(url){
+  const a=$('xlsx-file');a.href=url;a.download=name;
+  a.onclick=()=>{state.textContent='Download requested. Check your browser’s Downloads list.'};
+  if(auto)try{a.click()}catch{state.textContent='Use the download link above.'}
+ }
+}
+let saving=false;
+async function save(id){
+ if(saving)return;
+ if(!canSave(id)){notify('No rows available for this export.');return}
+ const name=(S.demo?'Demo_':'')+'SOM_'+str(S.bp).replace(/[^a-z0-9_-]/gi,'')+'_'+id+'.xlsx';
+ let handle,reason='',sheets,blob;
+ saving=true;
+ try{
+  if(canPickFile()){
+   try{handle=await pickExcelFile(name)}
+   catch(e){
+    if(e.name==='AbortError'){notify('Save cancelled.');return}
+    reason='Save As is unavailable. Use the download link below.'
+   }
+  }
+  sheets=reportSheets(id);
+  try{blob=workbook(sheets)}catch(e){reason='Workbook creation failed. '+e.message}
+  log('Prepared '+reports.find(t=>t[0]===id)[1]);
+  if(handle&&blob){
+   try{
+    await writeExcel(handle,blob);
+    $('modal').close();log('Saved '+handle.name);notify('Saved '+handle.name);return
+   }catch(e){reason='Could not write this file. '+e.message}
+  }
+  showDownload(sheets,blob,name,reason,!reason)
+ }catch(e){dialog('Export error','<p>'+esc(e.message)+'</p>')}
+ finally{saving=false}
 }
 function render(){
  shell();let html;
