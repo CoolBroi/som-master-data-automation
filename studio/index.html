@@ -1,0 +1,460 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>SOM Studio • Migration workspace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;--ink:#162039;--mut:#68758a;--page:#f5f7fb;--card:white;--line:#e3e8ef;--soft:#f7f9fc;--blue:#2758de;--shade:#ecf1ff;--nav:#101c32;--green:#068267;--glow:#e4f8f1;--red:#b94151;--rose:#ffedf0;--amber:#a3640d;--honey:#fff3dc;--side:232px;font:14px/1.45 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--page);font-variant-numeric:tabular-nums}
+body.dark{color-scheme:dark;--ink:#eef3fc;--mut:#a1b1cb;--card:#182338;--line:#2a3852;--page:#0e1626;--soft:#1f2e47;--blue:#90afff;--shade:#233961;--green:#65dbc2;--glow:#143d3a;--red:#ff99a2;--rose:#472539;--amber:#ffd48b;--honey:#463621}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);padding:9px 13px;border-radius:8px;min-width:0}button,select,label.upload{cursor:pointer}button,.flex,.pill,.tag,.brand,.user,.item,.nav,.title,header,.sub,.foot,.line,.search{display:flex;align-items:center;gap:9px}button{font-size:13px;font-weight:600;white-space:nowrap;justify-content:center;transition:.15s}button:hover,.upload:hover{background:var(--shade);border-color:var(--blue);color:var(--blue)}button:disabled{opacity:.5;pointer-events:none}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7b9eff;outline-offset:1px}.icon{width:18px;height:18px;flex:none;vertical-align:middle}.plain,.link{background:transparent;border:0;color:var(--mut);padding:7px}.link{color:var(--blue);padding:5px 1px}.link:hover{background:transparent;text-decoration:underline}.primary{background:#2c5ee4;color:white;border-color:#2c5ee4;box-shadow:0 2px 3px #183dae15}.primary:hover{background:#184dcf;color:white}.grow{flex:1;min-width:0}.between,.title,.foot,.line{justify-content:space-between}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.3vw,32px);line-height:1.22;letter-spacing:-1px;font-weight:680}h2{font-size:17px;letter-spacing:-.35px}h3{font-size:14px}small,.dim,p,.sub,.foot{color:var(--mut)}small{font-size:12px}p{margin-top:6px;line-height:1.55}.title{margin-bottom:23px;flex-wrap:wrap;gap:14px}.sub{font-size:13px;margin-top:6px;flex-wrap:wrap}.wrap{flex-wrap:wrap}
+aside{position:fixed;inset:0 auto 0 0;width:var(--side);color:#bdc8dc;background:var(--nav);padding:0 14px 16px;display:flex;flex-direction:column;overflow:auto;z-index:30}
+.brand{padding:23px 10px 24px;letter-spacing:-.6px;font-size:21px;color:white;font-weight:650;gap:11px}.brand svg{width:34px}.brand span{font-weight:400;color:#c5d4ea}.nav{width:100%;justify-content:flex-start;padding:12px 13px;gap:13px;border:0;background:none;color:#bbcadf;margin-bottom:4px;font-size:13.5px;font-weight:500}.nav:hover,.org:hover{color:white;background:#213553}.nav.sel{background:#2859d5;color:white;font-weight:600}.nav .icon{width:19px;height:19px}.count{margin-left:auto;background:#ffffff15;border-radius:6px;font-size:11px;padding:1px 7px;color:#eef5ff}.label{font-size:10px;font-weight:650;color:#8296b3;text-transform:uppercase;letter-spacing:1.55px;margin:25px 13px 10px}.org{width:100%;background:#192a45;border:1px solid #2c3c57;color:#edf4ff;text-align:left;padding:12px;border-radius:10px;font-weight:600;gap:10px}.org small,.user small{color:#92a6c4;display:block;font-weight:400;font-size:11px;margin-top:2px}.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.org .grow span{display:block}.user{border-top:1px solid #ffffff1f;padding:18px 9px 2px;margin-top:12px;color:white;font-size:13px}.avatar,.box{width:35px;height:35px;display:grid;place-items:center;border-radius:50%;background:#d3e4ff;color:#25479d;font-size:13px;font-weight:650;flex:none}.box{background:#304566;border-radius:8px;color:#d8e8ff}
+main{margin-left:var(--side)}header{height:65px;background:var(--card);border-bottom:1px solid var(--line);padding:0 2.6vw;gap:13px;font-size:13px}header .plain{padding:7px}.sep{height:20px;width:1px;background:var(--line);margin:0 5px}.crumb{color:var(--mut)}#view{max-width:1640px;padding:29px clamp(20px,2.7vw,48px) 50px;margin:auto}.tag,.pill{white-space:nowrap;font-size:12px;font-weight:550;width:max-content;gap:6px}.tag{color:var(--mut)}.tag .icon{width:15px}.pill{border-radius:6px;padding:4px 9px;background:var(--shade);color:var(--blue);font-size:11.5px}.dot{width:8px;height:8px;display:inline-block;border-radius:50%;flex:none}.pill .dot{width:6px;height:6px;background:currentColor}.good{background:var(--glow)!important;color:var(--green)!important}.warn{background:var(--honey)!important;color:var(--amber)!important}.bad{background:var(--rose)!important;color:var(--red)!important}
+.grid,.stats,.charts,.files{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px}.card,.stat,.upload,dialog{background:var(--card);border-radius:14px;border:1px solid var(--line);box-shadow:0 2px 4px #162b4c04;min-width:0}.stat{display:block;padding:18px 20px;text-align:left;font-weight:500;white-space:normal;color:var(--ink)}.stat:hover{background:var(--card);transform:translateY(-2px);box-shadow:0 5px 14px #162b4c0b}.stat .line{font-size:13px;font-weight:550;color:var(--mut)}.stat .box,.item .box{background:var(--shade);color:var(--blue);width:32px;height:32px}.stat b{display:block;font-size:31px;letter-spacing:-1px;line-height:1.2;margin:3px 0 7px;font-weight:650}.stat small{font-size:12px}.charts{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);margin-bottom:20px}.chart,.pad{padding:21px 23px}.line{gap:10px}.ring{position:relative;width:44%;max-width:208px;flex-shrink:0;aspect-ratio:1}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}.ring div{position:absolute;inset:0;display:grid;align-content:center;text-align:center}.ring b{font-size:clamp(22px,2.1vw,32px);letter-spacing:-1px}.legend{flex:1}.legend button,.barrow{padding:10px 2px;width:100%;background:none;border:0;font-weight:500}.legend b{margin-left:auto}.legend small{width:44px;text-align:right}.donut{display:flex;align-items:center;justify-content:space-evenly;gap:6%;margin-top:18px;min-height:199px}.barrow{display:grid;grid-template-columns:minmax(92px,36%) 1fr 52px;gap:10px;text-align:left;font-size:12px;padding:8px 0}.barrow span:last-child{text-align:right;font-weight:600}.bar{height:10px;overflow:hidden;background:var(--line);display:flex;border-radius:4px;gap:2px}.bar i{display:block;height:100%;background:#4577f2}.bars{margin-top:18px}.segment{display:flex;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:8px}.segment button{font-size:12px;background:none;box-shadow:none;padding:5px 10px;border:0;color:var(--mut);border-radius:5px}.segment button.on{background:var(--card);color:var(--blue);box-shadow:0 1px 4px #111d3e22}
+.table{overflow:hidden}.tools{padding:18px 21px;gap:10px;flex-wrap:wrap}.tools h2{margin-right:auto}.tools input,.tools select,.search{font-size:12.5px;height:36px}.search{padding:0 11px;border:1px solid var(--line);border-radius:8px;color:var(--mut)}.search input{border:none;background:none;width:176px;padding:0;outline:none;color:var(--ink)}.search:focus-within{border-color:var(--blue)}.search .icon{width:16px}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th,td{border-block:1px solid var(--line);padding:14px 16px;white-space:nowrap}th{color:var(--mut);font-size:12px;font-weight:550;background:var(--soft);position:sticky;top:0;z-index:1;padding-block:11px}td:first-child,th:first-child{padding-left:22px;padding-right:6px}td b{font-weight:550}td small{display:block;font-size:11px;margin-top:3px}td .plain{padding:1px}tbody tr{cursor:pointer}tbody tr:hover{background:var(--soft)}input[type=checkbox]{margin:0;width:15px;height:15px;accent-color:#2859d5;cursor:pointer;vertical-align:middle}.scroll{overflow:auto;max-height:61vh}td .cut{max-width:310px}.foot{font-size:12px;padding:13px 20px;flex-wrap:wrap}.foot button{padding:5px 8px}.item{padding:14px 0;border-bottom:1px solid var(--line);gap:14px}.item:last-child{border:0}.item small{display:block;margin-top:3px}.upload{display:flex;align-items:center;gap:13px;padding:20px;min-height:93px;border-style:dashed;border-color:#aebbcf;position:relative}.upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.upload:focus-within,.upload.over{border-color:var(--blue);background:var(--shade)}.upload .box{background:var(--shade);color:var(--blue);width:39px;height:39px}.upload button{position:relative;z-index:2}.upload.ok{border:1px solid #43ae9c}.files{margin:20px 0;gap:14px}.hint{padding:14px 16px;border-radius:9px;background:var(--shade);color:var(--blue);font-size:13px;line-height:1.6;margin:16px 0}.field{display:grid;gap:6px;font-size:12px;color:var(--mut)}.field input,.field select{color:var(--ink);font-size:14px;width:100%}.empty{padding:50px;text-align:center;color:var(--mut)}dialog{width:min(530px,94vw);padding:24px;color:var(--ink);max-height:90vh;box-shadow:0 24px 60px #09122844}dialog::backdrop{background:#0b193883;backdrop-filter:blur(2px)}dialog p{font-size:13px;margin-bottom:14px}dialog .line{margin-bottom:12px}dialog .item{align-items:flex-start;font-size:13px}dialog .item small{width:116px;flex-shrink:0}dialog .item span{overflow-wrap:anywhere}.bottom{margin-top:auto;padding-top:25px}#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:13px 20px;background:#132641;color:white;border-radius:10px;z-index:80;box-shadow:0 6px 18px #10245030;max-width:90vw}[hidden]{display:none!important}#shade{display:none}body.hide aside{display:none}body.hide main{margin:0}
+@media(max-width:1190px){body{--side:206px}.stats,.charts{gap:12px}.stat{padding:15px}.chart{padding:18px}.legend small{display:none}.barrow{font-size:11px}.brand{font-size:18px}.nav{font-size:13px}.donut{gap:5%}}
+@media(max-width:1020px){aside{display:none}main{margin:0}body.open aside{display:flex}body.open #shade{display:block;position:fixed;inset:0;z-index:23;background:#0b193866}header{height:58px}}
+@media(max-width:790px){.charts,.grid,.files{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.legend small{display:block}.charts{gap:16px}.tag span,.crumb,.crumb+.icon{display:none}#view{padding:20px 14px}.chart{padding:17px}.tools{padding:14px}.tools h2{width:100%}.stat b{font-size:26px}.stat small{font-size:11px}.title p{font-size:13px}.stat .box{width:25px;height:25px}.stat .line{font-size:12px}.barrow{font-size:12px}header{gap:6px}.donut{min-height:150px}.search{flex:1}.search input{width:100%}.foot{padding:10px}.pad{padding:15px}}
+@media(max-width:440px){.legend small{display:none}.ring b{font-size:19px}.stat{padding:12px}.stat .line{gap:2px}.sep{display:none}.stat .box .icon{width:15px}.segment button{font-size:11px;padding:5px 7px}.chart h2{font-size:15px}.barrow{font-size:11px}.tools .search{min-width:120px}.tag{display:none}.primary{padding:9px 11px}}
+</style></head><body>
+<div id="shade" onclick="toggleMenu()"></div><aside id="nav"></aside><main><header id="head"></header><div id="view"></div></main><dialog id="modal"></dialog><div id="toast" role="status" hidden></div>
+<script>
+
+'use strict';
+const $=id=>document.getElementById(id), str=x=>String(x??'').trim(), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=x=>str(x).normalize('NFKC').toLowerCase().replace(/&/g,' and ').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const enc=new TextEncoder(),dec=new TextDecoder(), xml=s=>{if(/<!DOCTYPE/i.test(s))throw Error('Invalid XML');let d=new DOMParser().parseFromString(s,'application/xml');if(d.querySelector('parsererror'))throw Error('Unreadable Excel XML');return d};
+const tags=(e,n)=>Array.from(e.getElementsByTagNameNS('*',n)), first=(e,n)=>e.getElementsByTagNameNS('*',n)[0];
+function col(n){let s='';for(n++;n;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s}
+function index(a){return a.match(/^[A-Z]+/)[0].split('').reduce((v,l)=>26*v+l.charCodeAt(0)-64,0)-1}
+function fail(msg){throw Error(msg)}
+function err(e){$('error').textContent=e?.message||String(e||'')}
+const crcTable=Array.from({length:256},(_,i)=>{for(let k=0;k<8;k++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i>>>0});
+function crc(b){let v=-1;for(let x of b)v=crcTable[(v^x)&255]^(v>>>8);return (v^-1)>>>0}
+async function unzip(file){
+ if(!file.name.toLowerCase().endsWith('.xlsx')||file.size>40e6)fail('Choose an .xlsx file under 40 MB.');
+ let b=new Uint8Array(await file.arrayBuffer()),d=new DataView(b.buffer),a=i=>d.getUint16(i,true),u=i=>d.getUint32(i,true),p=b.length-22;
+ while(p>=0&&p>b.length-65560&&u(p)!==0x06054b50)p--;
+ if(p<0||u(p)!==0x06054b50)fail('This file is encrypted or is not a valid .xlsx file.');
+ let count=a(p+10),at=u(p+16),out=new Map(),total=0;
+ if(count>2000)fail('Too many Excel components.');
+ for(let i=0;i<count;i++){
+  if(u(at)!==0x02014b50||a(at+8)&1)fail('Invalid or encrypted workbook.');
+  let n=a(at+28),name=dec.decode(b.subarray(at+46,at+46+n)),method=a(at+10),size=u(at+24),lo=u(at+42),start=lo+30+a(lo+26)+a(lo+28);
+  if((total+=size)>160e6||size>85e6||out.has(name)||name.includes('..')||/vbaProject/i.test(name))fail('Unsupported workbook size, macros or duplicate parts.');
+  let data=b.subarray(start,start+u(at+20));
+  if(method===8){
+   let reader=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),buf=new Uint8Array(size),k=0;
+   while(true){let {done,value}=await reader.read();if(done)break;buf.set(value,k);k+=value.length}data=buf.subarray(0,k);
+  }else if(method!==0)fail('Unsupported Excel compression.');
+  if(data.length!==size||crc(data)!==u(at+16))fail('Damaged workbook part. Re-save it in Excel.');
+  out.set(name,data);at+=46+n+a(at+30)+a(at+32)
+ }return out
+}
+function zip(parts){
+ let body=[],dir=[],pos=0,len=0;
+ function block(size,vals){let b=new Uint8Array(size),v=new DataView(b.buffer);for(let [at,x,width] of vals)width?v.setUint32(at,x,true):v.setUint16(at,x,true);return b}
+ for(let [path,b] of parts){
+  let n=enc.encode(path),c=crc(b),l=b.length,h=block(30,[[0,0x04034b50,4],[4,20],[6,2048],[12,33],[14,c,4],[18,l,4],[22,l,4],[26,n.length]]);
+  let t=block(46,[[0,0x02014b50,4],[4,20],[42,pos,4]]);t.set(h.slice(4),6);body.push(h,n,b);dir.push(t,n);pos+=30+n.length+l;len+=46+n.length
+ }
+ return new Blob([...body,...dir,block(22,[[0,0x06054b50,4],[8,parts.size],[10,parts.size],[12,len,4],[16,pos,4]])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+async function readBook(file){
+ const parts=await unzip(file),read=n=>xml(dec.decode(parts.get(n)||fail('Missing workbook part '+n)));
+ let wb=read('xl/workbook.xml'),rels=tags(read('xl/_rels/workbook.xml.rels'),'Relationship'),strings=parts.has('xl/sharedStrings.xml')?tags(read('xl/sharedStrings.xml'),'si').map(x=>tags(x,'t').map(t=>t.textContent).join('')):[];
+ let sheets=tags(wb,'sheet').map(s=>{
+  let id=s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||s.getAttribute('r:id'),r=rels.find(x=>x.getAttribute('Id')===id),path=r?.getAttribute('Target')||'';
+  path=path.startsWith('/')?path.slice(1):'xl/'+path.replace(/^\.\//,'');
+  if(!path.startsWith('xl/worksheets/'))return null;
+  const rows=[],doc=read(path);
+  for(let row of tags(doc,'row')){
+   let num=+row.getAttribute('r'),vals=[];
+   for(let cell of tags(row,'c')){
+    let type=cell.getAttribute('t'),v=first(cell,'v')?.textContent,ix=index(cell.getAttribute('r'));
+    if(type==='s')v=strings[+v];else if(type==='inlineStr')v=tags(cell,'t').map(t=>t.textContent).join('');else if(type==='e')v=null;else if((!type||type==='n')&&v!=null&&v!=='')v=Number(v);
+    if(str(v))vals[ix]=v
+   }
+   if(vals.length)rows.push({num,v:vals})
+  }return {name:s.getAttribute('name'),path,rows}
+ }).filter(Boolean);
+ if(!sheets.length)fail('No visible worksheet data found.');
+ return {file:file.name,sheets,parts,epoch:/^(1|true)$/.test(first(wb,'workbookPr')?.getAttribute('date1904'))}
+}
+// Build a portable Excel report from the same records as the CSV downloads.
+function workbook(sheets){
+ const parts=new Map(),ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ const add=(path,data)=>parts.set(path,enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+data));
+ const types=['<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>','<Default Extension="xml" ContentType="application/xml"/>'];
+ function override(path,type){types.push('<Override PartName="/'+path+'" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+type+'+xml"/>')}
+ const link=(i,type,target)=>'<Relationship Id="rId'+i+'" Type="'+rel+'/'+type+'" Target="'+target+'"/>';
+ const links=a=>'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+a.join('')+'</Relationships>';
+ add('_rels/.rels',links([link(1,'officeDocument','xl/workbook.xml')]));
+ override('xl/workbook.xml','sheet.main');override('xl/styles.xml','styles');
+ add('xl/workbook.xml','<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><bookViews><workbookView activeTab="0"/></bookViews><sheets>'+sheets.map((s,i)=>'<sheet name="'+esc(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>');
+ add('xl/_rels/workbook.xml.rels',links([...sheets.map((s,i)=>link(i+1,'worksheet','worksheets/sheet'+(i+1)+'.xml')),link(sheets.length+1,'styles','styles.xml')]));
+ const colors=['FF16344A','FFFFFFFF','FF96520E','FF00634F'];
+ const fills=['FF143B51','FFFFEACA','FFDCF5EB','FFEDF4F7'];
+ add('xl/styles.xml','<styleSheet xmlns="'+ns+'"><fonts count="4">'+colors.map((c,i)=>'<font>'+(i?'<b/>':'')+'<sz val="10"/><color rgb="'+c+'"/><name val="Calibri"/></font>').join('')+'</fonts><fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+fills.map(c=>'<fill><patternFill patternType="solid"><fgColor rgb="'+c+'"/><bgColor indexed="64"/></patternFill></fill>').join('')+'</fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6">'+[[0,0,0],[1,2,0],[2,3,0],[3,4,0],[0,5,0],[0,0,9]].map(([f,b,n])=>'<xf xfId="0" fontId="'+f+'" fillId="'+b+'" numFmtId="'+n+'" borderId="0" applyAlignment="1" applyFill="1" applyFont="1" applyNumberFormat="1"><alignment vertical="center" wrapText="1"/></xf>').join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
+ sheets.forEach(({data,widths,status},idx)=>{
+  let path='xl/worksheets/sheet'+(idx+1)+'.xml',last=col(widths.length-1)+data.length;
+  override(path,'worksheet');
+  let columns=widths.map((w,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"/>').join('');
+  let rows=data.map((r,i)=>{
+   let lineCount=Math.max(1,...r.map((v,j)=>Math.ceil(str(v).length/Math.max(6,widths[j]*.86))));
+   let cells=r.map((v,j)=>{
+    let pct=false;
+    let style=!i?1:j===status?(v==='Selected'?3:2):pct?5:i%2?0:4;
+    let ref='<c r="'+col(j)+(i+1)+'" s="'+style+'"';
+    if(v==null||v==='')return ref+'/>';
+    if(typeof v==='number'&&Number.isFinite(v))return ref+'><v>'+(pct?v/100:v)+'</v></c>';
+    return ref+' t="inlineStr"><is><t xml:space="preserve">'+esc(String(v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,''))+'</t></is></c>'
+   }).join('');
+   return '<row r="'+(i+1)+'" ht="'+Math.min(405,Math.max(i?26:39,16*lineCount+7))+'" customHeight="1">'+cells+'</row>'
+  }).join('');
+  add(path,'<worksheet xmlns="'+ns+'"><dimension ref="A1:'+last+'"/><sheetViews><sheetView workbookViewId="0"><pane xSplit="2" ySplit="1" topLeftCell="C2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>'+columns+'</cols><sheetData>'+rows+'</sheetData><autoFilter ref="A1:'+last+'"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>')
+ });
+ add('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+types.join('')+'</Types>');
+ return zip(parts)
+}
+
+const schema=["Customer ID", "Mig Id", "Customer Name", "Device ID", "SOW Product Name", "UAT Material ID", "HRQ Project Code", "Tower", "Track", "Type", "Category", "Attribute_6", "Attribute_7", "Kif No", "Rating Model", "Company Code", "crm sales org", "address number", "Account Manager", "Contact person", "Distribution Channel", "Division", "SOW Category", "Account Assignment Group", "HRQ WBS Element", "HRQ CSOW Number", "HRQ Plant Info", "Currency", "Billing Frequency", "Biled To Party", "ship to party", "Contract Start Date", "Contract End Date"];
+const names=['SOM master','CC ratecard','VBRK','VBRP','VBAP','PRPS','PROJ'];
+const aliases=[
+['Customer ID','SOW Product Name','HRQ Project Code'],
+['Customer ID','Tower','Track','Rating Model'],
+['Bill. Doc.|VBELN','Sold-to|KUNAG','Doc.Cat.|VBTYP','Billing Date|FKDAT'],
+['Bill. Doc.|VBELN','Item|POSNR','Item Description|ARKTX','Project definition|Project Code|PSPID','Plnt|Plant|WERKS'],
+['Sales Doc.|VBELN','SDItem|POSNR'],
+['WBS Elem|PSPNR','Lev|Level|STUFE','Bill|Billable|FAKKZ','Plnt|Plant|WERKS'],
+['Project definition|PSPID','CustomerSOW|Customer SOW']];
+const id=x=>str(x).toUpperCase().replace(/^0+(?=\d+$)/,''),code=x=>id(x).replace(/[ /]/g,''),same=(a,b)=>id(a)===id(b);
+const distinct=a=>[...new Set(a)],single=a=>distinct(a).length===1?a[0]:'';
+function spreadsheet(book,type){
+ let out=[];
+ const history=new Map();
+ if(type===0){
+ let old=book.sheets.find(t=>t.name==='Audit'&&t.rows.some(r=>r.v[1]==='Sheet1 row'));
+ if(old)for(let r of old.rows)if(Number.isInteger(r.v[1])&&str(r.v[2]))history.set(r.v[1],r.v);
+ }
+ for(const s of book.sheets){
+  let header=s.rows.slice(0,50).find(r=>aliases[type].every(a=>a.split('|').some(k=>r.v.some(v=>norm(v)===norm(k)))));
+  if(!header)continue;
+  const h=header.v.map(norm),idx=(q,which=0)=>{for(let k of q.split('|')){let n=h.reduce((a,x,i)=>x===norm(k)?[...a,i]:a,[])[which];if(n!==undefined)return n}return -1};
+  if(!type&&!schema.every((x,i)=>norm(x)===h[i]))fail('Use the 33-column SOM master format. Keep the original column order.');
+  for(let row of s.rows){
+   if(row.num<=header.num)continue;
+   let v=row.v,get=(q,n)=>v[idx(q,n)]??'',ref=s.name+'!'+row.num;
+   if(type===0){if(!v[0]||!str(v[4]))continue;let old=history.get(row.num);
+    let audit=old&&same(old[2],v[4])&&same(old[3],v[6])&&same(old[4],v[26])&&same(old[5],v[24])?{issue:str(old[9]),method:str(old[6]),wplant:old[7],src:old[13],project:old[14],docs:old[20],header:old[18],sales:old[19]}:{};
+    out.push({v:schema.map((_,i)=>v[i]??''),ref,issue:'',method:v[24]?'From master':'No WBS',...audit});continue}
+   let bp=get('Customer ID|Sold-to|KUNAG'),plant=get('Plnt|Plant|WERKS'),proj=get('Project definition|Project Code|PSPID'),co=get('CoCd|Company Code|BUKRS');
+   if(type===1){let tower=get('Tower'),track=get('Track');if(!track&&!tower)continue;
+    let qty=get('Qty|Quantity|Output 2 Value');
+    for(let i=0;i<h.length;i++)if(/^output \d+ name$/.test(h[i])&&norm(v[i])==='qty')qty=v[i+1];
+    out.push({bp,co,proj:get('Project Code'),ref,tower,track,qty,device:str(get('Device ID')),product:str(get('SOW Product Name')||v[h.findIndex(x=>x?.startsWith('sow product name'))]),model:get('Rating Model'),attrs:['Type','Category','Attribute 6','Attribute 7'].map(q=>get(q))});continue}
+   if(type===2)out.push({bp,ref,doc:id(get('Bill. Doc.|VBELN')),cat:id(get('Doc.Cat.|VBTYP')),can:get('Can|FKSTO'),canc:id(get('CancBillDc|SFAKN')),date:get('Billing Date|FKDAT'),co,curr:get('Crcy|WAERK'),csow:get('CustomerSOW'),channel:get('DChl|VTWEG')});
+   if(type===3)out.push({bp,ref,doc:id(get('Bill. Doc.|VBELN')),item:id(get('Item|POSNR')),sale:id(get('Sales Doc.|AUBEL')),pos:id(get('SDItem|AUPOS')),plant,proj,co,dev:str(get('StatKF|Device ID')),product:str(get('Item Description|ARKTX')),division:get('Dv|SPART'),category:get('Project Category'),aag:get('AAGM|KTGRM'),ship:get('Ship-to|KUNWE'),bill:get('Bill-to|KUNRE')});
+   if(type===4)out.push({ref,sale:id(get('Sales Doc.|VBELN')),pos:id(get('SDItem|POSNR')),bp,reject:get('Rj|ABGRU')});
+   if(type===5){let label=get('WBS Element',1)||get('POSID_EDIT|WBS Element|POSID');
+    out.push({ref,label,proj:code(str(label).split('.')[0]),internal:id(get('Appropriate project|PSPHI')),plant,level:+get('Lev|Level|STUFE'),bill:id(get('Bill|Billable|FAKKZ')),co})}
+   if(type===6)out.push({ref,proj:code(get('Project definition',1)||get('PSPID')||proj),internal:id(get('PSPNR')||proj),bp,sow:get('CustomerSOW|Customer SOW')})
+  }
+  if(type===0)break;
+ }
+ if(!out.length)fail(names[type]+' headers or rows were not found. Expected '+aliases[type].map(s=>s.split('|')[0]).join(', ')+'.');
+ return out
+}
+function allocate(group,plant,co){
+ let tier=group.filter(w=>w.bill==='X'&&w.level===3);
+ if(!tier.length)tier=group.filter(w=>w.bill==='X'&&w.level===1);
+ if(!tier.length)return {method:'No WBS',issue:'No eligible billable WBS'};
+ let chosen=tier.length===1?tier:tier.filter(w=>plant&&same(w.plant,plant));
+ if(chosen.length!==1||!chosen[0].label)return {method:'No WBS',issue:'No unique plant match at level '+tier[0].level};
+ let w=chosen[0];return {method:'Level '+w.level+(tier.length===1?' only':' by plant'),wbs:w.label,wplant:w.plant,src:w.ref,issue:!same(plant,w.plant)||co&&w.co&&!same(co,w.co)?'Check WBS plant or company':''}
+}
+function billingDate(x,swap=false){
+ if(typeof x==='number'&&x<100000&&x>0){let d=new Date((Math.floor(x)-25569)*864e5);if(swap&&d.getUTCDate()<=12)d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCDate()-1,d.getUTCMonth()+1));return d.toISOString().slice(0,10)}
+ let s=str(x),m=s.match(/^(\d{4})[-/]?(\d\d)[-/]?(\d\d)/);if(m)return m.slice(1).join('-');
+ m=s.match(/^(\d{1,2})([./])(\d{1,2})\2(\d{4})/);if(!m)return '';
+ let a=m[1],b=m[3];if(m[2]==='.'||+a>12)[a,b]=[b,a];return m[4]+'-'+a.padStart(2,'0')+'-'+b.padStart(2,'0')
+}
+function assemble(data,bp,name){
+ let [, ,H,P,A=[],W=[],R=[]]=data;
+ let byDoc=new Map(),cancel=new Set(H.map(x=>x.canc).filter(Boolean)),sales=new Map(A.map(x=>[x.sale+'/'+x.pos,x])),byP=new Map(),pool=new Map(),group=new Map(),seen=new Set(),skips=[];
+ for(let h of H)if(same(h.bp,bp)&&h.doc){if(byDoc.has(h.doc))fail('Duplicate billing header '+h.doc);byDoc.set(h.doc,h)}
+ let validR=R.filter(x=>!x.bp||same(x.bp,bp)),intern=new Map(R.filter(x=>x.internal).map(x=>[x.internal,x]));
+ for(let x of validR){if(byP.has(x.proj))fail('Duplicate PROJ definition '+x.proj);byP.set(x.proj,x)}
+ for(let w of W){
+  let r=intern.get(w.internal);if(r?.bp&&!same(r.bp,bp))continue;
+  let k=r?.proj||w.proj;if(!k)continue;
+  if(!pool.has(k))pool.set(k,[]);pool.get(k).push(w)
+ }
+ for(let p of P){
+  let h=byDoc.get(p.doc),key=p.doc+'/'+p.item;
+  if(!h||p.bp&&!same(bp,p.bp)||h.cat!=='M'||h.can||h.canc||cancel.has(p.doc)||seen.has(key)||!p.product){
+   skips.push([p.ref,key,!h?'Outside customer or missing header':p.bp&&!same(bp,p.bp)?'Customer conflict':h.cat!=='M'?'Document category '+h.cat:h.can||h.canc||cancel.has(p.doc)?'Cancelled':!p.product?'No description':'Repeated billing key']);continue}
+  seen.add(key);
+  let u=JSON.stringify([id(p.product),id(p.dev),code(p.proj),id(p.co||h.co),id(p.plant)]);
+  if(!group.has(u))group.set(u,[]);
+  group.get(u).push({...p,h,a:sales.get(p.sale+'/'+p.pos)})
+ }
+ const master=[];
+ for(let vs of group.values()){
+  let latest=flip=>{let dates=vs.map(x=>billingDate(x.h.date,flip)),dt=dates.slice().sort().at(-1);return vs.filter((x,i)=>dates[i]===dt)};
+  let top=latest(false),both=distinct([...top,...latest(true)]),x=top[0],h=x.h,co=x.co||h.co,pr=byP.get(code(x.proj)),ws=allocate(pool.get(code(x.proj))||[],x.plant,co);
+  const pick=f=>single(both.map(f));
+  let cs=pick(t=>t.h.csow),conflict=cs&&pr?.sow&&!same(cs,pr.sow);
+  let v=Array(33).fill('');Object.assign(v,{0:h.bp,2:name,3:x.dev,4:x.product,6:x.proj,15:co,20:pick(t=>t.h.channel),21:pick(t=>t.division),22:pick(t=>t.category),23:pick(t=>t.aag),24:ws.wbs||'',25:conflict?'':pr?.sow||cs,26:x.plant,27:pick(t=>t.h.curr),29:pick(t=>t.bill),30:pick(t=>t.ship)});
+  let issue=[ws.issue,!x.dev&&'Missing device',!pr&&'Missing PROJ',conflict&&'Conflicting SOW',!v[29]&&'Check bill-to',!v[30]&&'Check ship-to',both.length>top.length&&'Ambiguous billing date',top.length>1&&'Latest billing tie',A.length&&vs.some(i=>!i.a||i.a.bp&&!same(i.a.bp,bp))?'Check sales link':'',vs.some(i=>i.a?.reject)&&'Rejected sales item'].filter(Boolean).join(' · ');
+  master.push({...ws,v,issue,ref:'VBRP '+vs.map(i=>i.ref).join(', '),docs:both.map(t=>t.doc+'/'+t.item).join(', '),sales:distinct(vs.map(i=>i.a?.ref).filter(Boolean)).join(', '),project:pr?.ref,header:distinct(vs.map(i=>i.h.ref)).join(', ')})
+ }
+ return {master,skips}
+}
+const words=s=>norm(s).replace(/\b(mgmt|mgt)\b/g,'management').replace(/\bserv\b/g,'services').replace(/\b(orf|arf|and)\b/g,'').split(' ').filter(Boolean);
+function score(left,right){
+ let l=norm(left),r=norm(right);
+ if(/\beps/.test(l)&&/eps/.test(r)&&l.match(/\d+/g)?.length===2&&String(l.match(/\d+/g))===String(r.match(/\d+/g)))return 72;
+ if(/office 365/.test(l)&&/\d\d \d\d/.test(l)&&/(office 365|o365)/.test(r)&&!/[0-9]{2} [0-9]{2}/.test(r))return 60;
+ if(/\busa\b/.test(l)&&/united states/.test(r))return 68;
+ let regions=x=>x.match(/\b(apac|nordics|europe|usa|uk|japan|americas|germany|finland)\b/g)?.join();
+ if(regions(l)!==regions(r))return 0;
+ let a=new Set(words(left)),b=new Set(words(right));
+ if(!a.size||!b.size)return 0;
+ let tags=set=>[...set].filter(x=>/\d|^(high|low|medium|very|public|private|english|german|japanese|mandarin|danish|finnish|french|swedish|spanish|server|network|external|cpu|ram)$/.test(x)).sort().join();
+ if(tags(a)!==tags(b))return 0;
+ return Math.round(200*[...a].filter(x=>b.has(x)).length/(a.size+b.size))
+}
+function reconcile(master,rate){
+ let links=rate.map(c=>{
+  let all=[],best=[],max=0;
+  for(let [i,{v}] of master.entries()){
+   if(!same(c.bp,v[0])||c.co&&!same(c.co,v[15])||c.proj&&code(c.proj)!==code(v[6])||c.device&&!same(c.device,v[3]))continue;
+   let desc=norm(v[4]),type=norm(c.attrs[0]);
+   if((type==='orf'&&/\barf\b/.test(desc))||(type==='arf'&&/\borf\b/.test(desc)))continue;
+   let exact=!!c.device&&!!desc&&norm(c.product)===desc;
+   let s=exact?101:desc&&(desc===norm(c.track)||desc===norm(c.product))?100:Math.max(score(c.product,v[4]),score(c.track,v[4]));
+   if(s>0){if(s>max){max=s;best=[i]}else if(s===max)best.push(i);all.push({i,s})}
+  }
+  let idx=best.length===1&&max>=80?best[0]:-1;
+  return {...c,idx,score:Math.min(max,100),suggest:all.sort((a,b)=>b.s-a.s).slice(0,3).map(k=>k.i),status:idx>=0?(max>100?0:1):max>=45?2:3,reason:idx>=0?(max>100?'Device and product match':'Verify description match'):max>=80?'Multiple matching rows':max>=45?'Below 80% threshold':'No compatible match'}
+ });
+ let used=new Set(),duplicates=new Set();
+ for(let c of links)if(c.idx>=0){if(used.has(c.idx))duplicates.add(c.idx);used.add(c.idx)}
+ let strongLinks=new Map();for(let c of links)if(!c.status)strongLinks.set(c.idx,(strongLinks.get(c.idx)||0)+1);for(let c of links)if(duplicates.has(c.idx)&&!(c.status===0&&strongLinks.get(c.idx)===1)){c.idx=-1;c.status=2;c.reason='Several lines use this product'}
+ return links
+}
+function demo(){
+ let towers=['Network Services','Cloud Infrastructure','End User Services','Security Services','Service Desk','Data Management'],tracks=['Network monitoring','Virtual servers','Device support','Firewall management','Service desk','Database operations'],zones=['North','Central','South','East','West','Global','Remote','Regional','Local','Enterprise','Premium','Shared','Core','Standard','Extended','Managed','Dedicated','Onsite','Offsite','Priority'];
+ let master=[],links=[];
+ for(let i=0;i<120;i++){
+  let t=i%6,z=zones[Math.floor(i/6)],v=Array(33).fill(''),w=i%8!==0,track=tracks[t]+' • '+z;
+  Object.assign(v,{0:'100482',2:'Northwind Group',3:'DV'+(3201+i),4:tracks[t]+' – '+z,6:'P'+(10320+t),15:4100,20:10,21:20,24:w?'P/'+(10320+t)+'.'+(i%2?'L3':'L1'):'',26:'A10'+(t+1),27:'EUR'});
+  master.push({v,ref:'Sample row '+(i+2),method:w?(i%2?'Level 3 by plant':'Level 1 only'):'No WBS',issue:w?'':'Missing billable WBS'});
+  if(i<72){
+   let n=i*37%72,status=n<54?0:n<60?1:n<67?2:3;
+   links.push({bp:v[0],device:status===0?v[3]:'',product:status<2?v[4]:'',tower:towers[t],track:status<2?track:tracks[t]+' • '+z+' add-on',qty:i%7?25+(i*59)%400:0,model:'Usage',attrs:['ORF','NA','NA','NA'],ref:'Sample!'+(i+2),idx:status<2?i:-1,score:[100,89,65,0][status],status,suggest:status===3?[]:[i],reason:['Device and product match','Verify description match','Review service scope','No compatible match'][status]})
+  }
+ }
+ return {master,links,name:'Northwind Group',bp:'100482',demo:true,skips:[]}
+}
+const paths={
+ home:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ upload:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',
+ db:'M3 5a9 3 0 1 0 18 0 9 3 0 1 0-18 0m0 0v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0',
+ match:'M3 7h17l-4-4m4 14H3l4 4M20 7l-4 4M3 17l4-4',
+ wbs:'M9 3h6v5H9zM12 8v4M5 16v-4h14v4M2 16h6v5H2zM16 16h6v5h-6z',
+ mail:'M3 5h18v14H3zM3 6l9 7 9-7',down:'M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5',clock:'M3 12a9 9 0 1 0 2-5L2 10m0-6v6h6m4-3v5l3 2',
+ help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M9 9a3 3 0 1 1 5 2.3q-2 1-2 2.7m0 3h.01',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+ plus:'M12 5v14m-7-7h14',menu:'M3 4h18v16H3zM9 4v16',
+ sun:'M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M19 5l-1 1M6 18l-1 1',
+ moon:'M20 15a9 9 0 0 1-11-11A9 9 0 1 0 20 15Z',right:'M9 6l6 6-6 6',left:'M15 6l-6 6 6 6',arrow:'M4 12h16m-6-6 6 6-6 6',chev:'M7 10l5 5 5-5',
+ org:'M4 21V3h11v18M15 8h5v13H2m6-14h3M8 11h3m-3 4h3',
+ file:'M5 2h10l5 5v15H5zM14 2v6h6M9 12h7m-7 4h7',
+ check:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0m5 0 3 3 5-6',
+ alert:'M12 3 1.8 20h20.4L12 3Zm0 6v5m0 3h.01',search:'M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0M15 15l6 6',
+ close:'M6 6l12 12M6 18 18 6',reset:'M3 12a9 9 0 1 0 2-5L2 10m0-6v6h6',box:'M12 2 2 7v10l10 5 10-5V7L12 2ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5'
+};
+const icon=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>';
+const btn=(txt,fn,i='',cls='',dis=false)=>`<button class="${cls}" onclick="${fn}" ${dis?'disabled':''}>${i?icon(i):''}${txt}</button>`;
+const ib=(k,label,fn)=>`<button class="plain" title="${label}" aria-label="${label}" onclick="${fn}">${icon(k)}</button>`;
+const count=n=>n.toLocaleString('en-US'), statuses=['Exact','Provisional','Possible','Unmatched','Confirmed'],colors=['#14b398','#5575ed','#f0aa41','#ee7180','#07836c'],tints=['good','','warn','bad','good'];
+const badge=(t,c='')=>'<span class="pill '+c+'"><i class="dot"></i>'+esc(t)+'</span>';
+const navs=['Overview','Data upload','Master data','WBS mapping','Ratecard matching','Business requests','Exports','Activity log'],icons=['home','upload','db','wbs','match','mail','down','clock'];
+let S=demo(),page=0,positive=false,search='',filter='',tower='',offset=0,rows=[],uploads=[],method=0,label='',busy=false,notice,logs=[],picked=new Set(),limit=20,version=0;
+const labels=['Master products','Ratecard lines','Aligned','Open items'];
+function notify(text){clearTimeout(notice);$('toast').textContent=text;$('toast').hidden=false;notice=setTimeout(()=>$('toast').hidden=true,3800)}
+function log(t){logs.unshift([new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),t])}
+function toggleMenu(){document.body.classList.toggle(innerWidth<=1020?'open':'hide')}
+function restart(){picked=new Set(S.links.flatMap((c,i)=>c.idx>=0?[i]:[]));positive=false;logs=[];log(S.demo?'Sample workspace opened':'Imported '+S.master.length+' products and '+S.links.length+' ratecard lines')}
+function go(p,f='',t=''){if(busy)return;$('modal').close();document.body.classList.remove('open');page=p;filter=f;tower=t;search='';offset=0;render();window.scrollTo(0,0)}
+const active=()=>S.links.filter(c=>!positive||Number(c.qty)>0),todo=c=>![0,4].includes(c.status);
+function shell(){
+ let links=navs.map((n,i)=>(i===0?'<div class="label">Workspace</div>':i===4?'<div class="label">Reconciliation</div>':i===6?'<div class="label">Tools</div>':'')+btn(n+(i===5?'<span class="count">'+S.links.filter(todo).length+'</span>':''),'go('+i+')',icons[i],'nav '+(page===i?'sel':''))).join('');
+ $('nav').innerHTML=`<div class="brand"><svg viewBox="0 0 36 36"><path fill="#588cff" d="M1 22 18 13 35 22 18 32Z"/><path fill="#101c32" d="M1 18 18 9 35 18 18 28Z"/><path fill="#8edcf8" d="M1 16 18 7 35 16 18 26Z"/><path fill="#101c32" d="M1 12 18 3 35 12 18 22Z"/><path fill="#fff" d="M1 10 18 1 35 10 18 20Z"/></svg><div>SOM <span>Studio</span></div></div>
+ <button class="org" onclick="workspace()"><span class="box">${icon('org')}</span><div class="grow"><span class="cut">${esc(S.name)}</span><small>Sold-to ${esc(S.bp)}</small></div>${icon('chev')}</button>${links}
+ <div class="bottom">${btn('Help & guide','help()','help','nav')}<div class="user"><span class="avatar">SU</span><div>Local user<small>SOM workspace</small></div></div></div>`;
+ $('head').innerHTML=ib('menu','Toggle navigation','toggleMenu()')+'<span class="sep"></span><span class="crumb">Workspace</span>'+icon('right')+'<b class="grow cut">'+navs[page]+'</b>'+(S.demo?badge('Demo data','warn'):'')+'<span class="tag">'+icon('lock')+'<span>Local processing</span></span><span class="sep"></span>'+ib(document.body.classList.contains('dark')?'sun':'moon','Toggle theme',"document.body.classList.toggle('dark');shell()")+ib('help','Help','help()')
+}
+function dialog(title,html){let d=$('modal');d.innerHTML='<div class="line"><h2>'+esc(title)+'</h2>'+ib('close','Close',"$('modal').close()")+'</div>'+html;d.showModal()}
+function workspace(){if(busy)return;dialog('Workspace','<p>Only the current session is held in memory. Download your changes before switching.</p>'+btn('Import workbooks','go(1)','upload','primary')+'<br>'+btn('Reset to sample data','resetDemo()','reset'))}
+function resetDemo(){if(busy)return;version++;S=demo();uploads=[];label='';restart();go(0)}
+function help(){dialog('Using SOM Studio',`<p>Start with <b>Data upload</b>. Load a SOM master in the original 33-column format, or build one from the SAP billing exports. Add the CC file to compare Tower and Track.</p><p>Exact matches use customer, device and product plus company and project when available. An 80% word overlap or a unique Track match is provisional. Click a line to choose a different eligible product. Selected rows are included in the aligned export.</p><p>WBS uses billable level 3 first, then level 1. Plant breaks ties. A single candidate with a plant mismatch is flagged. Historical billing is a starting point. Confirm missing fields and HRQ values before migration.</p><p>Imports stay in this browser tab. Refresh clears your files and decisions. No data is sent to SAP.</p>`+btn('Open data upload','go(1)','upload','primary'))}
+function title(t,p,buttons=''){return '<div class="title"><div><h1>'+t+'</h1><p>'+p+'</p></div><div class="flex wrap">'+buttons+'</div></div>'}
+function segments(){return '<div class="segment">'+btn('All lines','scopeChange(false)','',positive?'':'on')+btn('Qty > 0','scopeChange(true)','',positive?'on':'')+'</div>'}
+function scopeChange(x){positive=x;offset=0;render()}
+const rate=(a,b)=>b?+(100*a/b).toFixed(1)+'%':'—';
+function overview(){
+ let arr=active(),total=arr.length,nums=statuses.map((_,i)=>arr.filter(x=>x.status===i).length),ok=nums[0]+nums[1]+nums[4],open=total-ok,dev=S.master.filter(x=>x.v[3]).length;
+ let cards=[[S.master.length,dev+' with device IDs','box','',2],[total,arr.filter(c=>Number(c.qty)>0).length+' positive quantity','file','',4],[ok,rate(ok,total)+' of ratecard lines','check','good',4],[open,nums[2]+' possible matches','alert','warn',5]];
+ let html=title('Migration overview','Product coverage and ratecard matching for '+esc(S.name)+'.',btn('Export Excel',"exportMenu()",'down')+btn('New migration','go(1)','plus','primary'));
+ html+='<div class="stats">'+cards.map(([n,desc,k,cl,p],i)=>btn('<div class="line">'+labels[i]+'<span class="box '+cl+'" '+(i===1?'style="color:#8253d8;background:#efeaff"':'')+'>'+icon(k)+'</span></div><b>'+count(n)+'</b><small>'+desc+'</small>',"go("+p+",'"+(['','','Aligned','Open'][i])+"')",'','stat')).join('')+'</div>';
+ if(!S.links.length)return html+'<div class="card pad line wrap"><h2>Import a CC ratecard to compare products</h2>'+btn('Add ratecard','go(1)','upload')+'</div><br>'+table(2);
+ let pos=0,arcs=nums.map((n,i)=>{let frac=n*100/total,off=pos;pos+=frac;let gap=frac===100?0:Math.min(.65,frac/4);return n?`<circle cx="60" cy="60" r="50" pathLength="100" stroke="${colors[i]}" stroke-dasharray="${frac-gap} ${100-frac+gap}" stroke-dashoffset="-${off}" />`:''}).join('');
+ let legend=statuses.map((s,i)=>i===4&&!nums[i]?'':btn('<i class="dot" style="background:'+colors[i]+'"></i>'+s+'<b>'+nums[i]+'</b><small>'+rate(nums[i],total)+'</small>',"go(4,'"+s+"')")).join('');
+ const by=new Map();for(let c of arr){let x=by.get(c.tower)||[0,0];x[0]+=+(c.idx>=0);x[1]++;by.set(c.tower,x)}
+ let bars=Array.from(by).sort((a,b)=>b[1][1]-a[1][1]);S.towers=bars.map(t=>t[0]);
+ html+=`<div class="charts"><div class="card chart"><div class="line"><h2>Ratecard coverage</h2>${segments()}</div>
+ <div class="donut"><div class="ring"><svg viewBox="0 0 120 120" fill="none" stroke-width="13"><circle cx="60" cy="60" r="50" stroke="var(--soft)"/>${arcs}</svg><div><b>${rate(ok,total)}</b><small>Aligned</small></div></div><div class="legend">${legend}</div></div></div>
+ <div class="card chart"><div class="line"><h2>Alignment by tower</h2><small>Aligned / total</small></div><div class="bars">${bars.slice(0,6).map(([t,[n,d]],i)=>btn('<span class="cut" title="'+esc(t)+'">'+esc(t||'Unassigned')+'</span><span class="bar"><i style="width:'+n*100/d+'%"></i></span><span>'+n+' / '+d+'</span>',"go(4,'',S.towers["+i+"])","","barrow")).join('')||'<p>No positive quantities.</p>'}</div>${bars.length>6?btn('View all '+bars.length+' towers','go(4)','right','link'):''}</div></div>`;
+ return html+table(4)
+}
+let remembered="",kind=4;
+function options(list,value){return list.map(x=>'<option '+(value===x?'selected':'')+'>'+esc(x)+'</option>').join('')}
+function table(k){
+ kind=k;let cc=k>=4,filters=cc?(k===5?['All requests','Open','Provisional','Possible','Unmatched']:['All results','Aligned',...statuses,'Open','Selected']):['All products','With WBS','No WBS','Missing device','Flagged'];
+ let allT=distinct(S.links.map(c=>c.tower).filter(Boolean)).sort();
+ return `<section class="card table"><div class="flex tools"><h2>${cc?(k===5?'Follow-up list':'Ratecard lines'):k===2?'Product repository':'WBS assignments'}</h2>
+ ${page>0&&cc?segments():''}<label class="search">${icon('search')}<input id="query" value="${esc(search)}" type="search" placeholder="Search products or IDs" aria-label="Search" oninput="search=this.value;offset=0;refresh()"></label>
+ ${cc&&page?'<select style="max-width:175px" aria-label="Tower" onchange="tower=this.selectedIndex?this.value:\'\';offset=0;refresh()">'+options(['All towers',...allT],tower)+'</select>':''}
+ <select aria-label="Filter" onchange="filter=this.selectedIndex?this.value:'';offset=0;refresh()">${options(filters,filter)}</select>
+ ${!page?btn('View all','go('+k+')','arrow','link'):''}</div>
+ <div id="results"></div></section>`
+}
+function refresh(){
+ let cc=kind>=4,arr=cc?S.links:S.master;
+ rows=arr.map((x,i)=>[x,i]).filter(([x,i])=>{
+ let f=filter;
+ if(cc){
+ if(positive&&!(Number(x.qty)>0)||tower&&tower!==x.tower||kind===5&&!todo(x))return false;
+ if(f&&!(f===statuses[x.status]||f==='Open'&&x.idx<0||f==='Aligned'&&x.idx>=0||f==='Selected'&&picked.has(i)))return false;
+ }else if(f&&!(f==='With WBS'&&x.v[24]||f==='No WBS'&&!x.v[24]||f==='Missing device'&&!x.v[3]||f==='Flagged'&&x.issue))return false;
+ return !search||norm(cc?[x.track,x.tower,x.device,x.product,x.ref,...(S.master[x.idx]?.v||[])].join(' '):x.v.join(' ')).includes(norm(search))
+ });
+ let size=page?limit:6;offset=Math.min(offset,Math.floor(Math.max(0,rows.length-1)/size)*size);
+ let filtered=rows.filter(([c])=>c.idx>=0),all=filtered.length&&filtered.every(([,i])=>picked.has(i));
+ let check=cc&&kind!==5;
+ let headers=cc?['Tower','Track','Device ID','Qty','Match','Status']:kind===2?['Product','Device ID','Company','Project','Plant','WBS element']:['Product','Project','Plant','Selected WBS','Rule','Validation'];
+ let cells=rows.slice(offset,offset+size).map(([x,i])=>{
+ let v=cc?S.master[x.idx]?.v:x.v,cell=(s)=>'<td>'+esc(str(s)||'—')+'</td>',name=(n,sub='')=>'<td><div class="cut" title="'+esc(n)+'"><b>'+esc(n)+'</b></div>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</td>';
+ let data=cc?name(x.tower)+cell(x.track)+cell(x.device||v?.[3])+cell(x.qty)+cell(x.score?x.score+'%':'—')+'<td>'+badge(statuses[x.status],tints[x.status])+'</td>':name(v[4],kind===3?v[3]:v[0])+(kind===2?cell(v[3])+cell(v[15]):'')+cell(v[6])+cell(v[26])+cell(v[24])+(kind===3?cell(x.method)+'<td>'+badge(!v[24]?'Missing':x.issue?.includes('WBS plant')?'Check plant':'Assigned',!v[24]?'warn':x.issue?.includes('WBS plant')?'bad':'good')+'</td>':'');
+ let fn='detail('+i+','+cc+')';
+ return '<tr onclick="'+fn+'">'+(check?'<td onclick="event.stopPropagation()"><input type="checkbox" aria-label="Include line '+(i+1)+'" onchange="togglePick('+i+',this.checked)" '+(picked.has(i)?'checked ':'')+(x.idx<0?'disabled':'')+'></td>':'')+data+'<td>'+ib('right','View details','event.stopPropagation();'+fn)+'</td></tr>'
+ }).join('');
+ $('results').innerHTML='<div class="scroll"><table><thead><tr>'+(check?'<th><input type="checkbox" aria-label="Select all matched rows in this filter" onchange="bulk(this.checked)" '+(all?'checked ':'')+(filtered.length?'':'disabled')+'></th>':'')+headers.map(h=>'<th>'+h+'</th>').join('')+'<th></th></tr></thead><tbody>'+cells+'</tbody></table></div>'+(cells?'':'<div class="empty">No rows here. Change your filter or import a workbook.</div>')+
+ '<div class="foot"><span>'+(rows.length?(offset+1)+'–'+Math.min(offset+size,rows.length)+' of '+count(rows.length):'0 rows')+(check?' &nbsp; / &nbsp; '+picked.size+' selected in total':'')+'</span><div class="flex wrap">'+(check?btn('Restore 80%+','restore()','reset','link')+btn('Export selected',"save('selected')",'down','primary',!picked.size):'')+btn('','move(-1)','left','',!offset)+btn('','move(1)','right','',offset+size>=rows.length)+'</div></div>'
+}
+function move(i){offset+=(page?limit:6)*i;refresh()}
+function togglePick(i,b){if(b)picked.add(i);else picked.delete(i);log((b?'Selected ':'Excluded ')+S.links[i].ref);refresh()}
+function bulk(on){for(let [c,i] of rows)if(c.idx>=0){if(on)picked.add(i);else picked.delete(i)}log((on?'Selected':'Cleared')+' filtered matches');refresh()}
+function restore(){picked=new Set(S.links.flatMap((c,i)=>c.idx>=0&&(c.score>=80||c.status===4)?[i]:[]));log('Restored default selection');refresh()}
+function detail(i,cc){
+ let c=cc?S.links[i]:null,x=cc?S.master[c.idx]:S.master[i],v=x?.v;
+ const item=(k,t)=>'<div class="item"><small>'+esc(k)+'</small><span>'+esc(str(t)||'—')+'</span></div>';
+ let html=c?badge(statuses[c.status],tints[c.status])+item('CC line',c.ref)+item('Tower',c.tower)+item('CC device',c.device)+item('CC product',c.product)+item('Reason',c.reason):'';
+ if(v)html+=item('Product',v[4])+item('Device',v[3])+item('Company / plant',v[15]+' / '+v[26])+item('Project',v[6])+item('WBS',v[24])+item('Selection',x.method)+item('Validation',x.issue||'Check HRQ values')+item('Source',x.ref);
+ if(c){
+ let assigned=new Set(S.links.filter(t=>t!==c).map(t=>t.idx));
+ let candidates=S.master.map((p,j)=>j).filter(j=>{let t=S.master[j].v;return !assigned.has(j)&&same(t[0],c.bp)&&(!c.co||same(t[15],c.co))&&(!c.proj||code(t[6])===code(c.proj))&&(!c.device||same(c.device,t[3]))});
+ candidates.sort((a,b)=>Number(c.suggest.includes(b))-Number(c.suggest.includes(a)));
+ html+='<p>Choose an available product to confirm this line. Check service type, plant and scope first.</p><select style="width:100%" id="candidate" aria-label="Product"><option value="-1">Leave unmatched</option>'+candidates.map(j=>{let t=S.master[j].v;return '<option value="'+j+'" '+(c.idx===j?'selected':'')+'>'+esc([t[4],t[3],t[6],t[26]].filter(Boolean).join(' / '))+'</option>'}).join('')+'</select><br><br>'+btn('Save decision','decide('+i+')','check','primary')
+ }
+ dialog(c?c.track:v[4],html)
+}
+function decide(i){let c=S.links[i],j=+$('candidate').value;c.idx=j;c.status=j>=0?4:3;c.reason=j>=0?'Confirmed in workspace':'Unlinked in workspace';c.score=0;if(j>=0)picked.add(i);else picked.delete(i);log(c.ref+' · '+c.reason+(j>=0?' · '+S.master[j].v[4]:''));$('modal').close();render();notify('Decision saved in this session')}
+function loadScreen(){
+ let tabs=[0,1].map((x)=>btn(['Existing master','SAP exports'][x],'method='+x+';render()','',method===x?'on':'')).join('');
+ let hint=['33-column SOM Excel workbook','Add Tower and Track from CC','Billing headers','Billing items','Sales document items','Billable WBS elements','Project definitions'];
+ let cards=(method?[2,3,4,5,6,1]:[0,1]).map(i=>{let u=uploads[i],required=[0,2,3].includes(i);
+ return `<div class="upload ${u?'ok':''}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');readInput(${i},event.dataTransfer.files[0])"><span class="box ${u?'good':''}">${icon(u?'check':'upload')}</span><div class="grow"><h3>${names[i]} ${required?'*':''}</h3><div class="cut dim">${esc(u?u.file:hint[i])}</div><small>${u?count(u.rows.length)+' rows loaded':'Drop .xlsx here or click to browse'}</small></div><input type="file" accept=".xlsx" aria-label="${names[i]}" onchange="readInput(${i},this.files[0])" ${busy?'disabled':''}>${u?ib('close','Remove file','uploads['+i+']=null;render()'):icon('plus')}</div>`}).join('');
+ let src=uploads[method?2:0]?.rows||[],customers=distinct(src.map(x=>str(x.bp||x.v?.[0])).filter(Boolean));
+ return title('Data upload','Create a new session from your Excel workbooks.')+`<div class="card pad"><div class="line wrap"><div class="segment">${tabs}</div><span class="tag">${icon('lock')} Files stay on this device</span></div><p>${method?'VBRK and VBRP are required. Add VBAP for sales checks and PRPS and PROJ for WBS mapping.':'Use a master with the original 33 headers in order. Add a ratecard to reconcile product lines.'}</p>
+ <div class="files">${cards}</div><div class="grid"><label class="field">Sold-to customer<select id="sold" onchange="remembered=this.value">${customers.length===1?'':'<option value="">Select a customer</option>'}${options(customers,remembered)}</select></label><label class="field">Customer name (optional)<input value="${esc(label)}" placeholder="Use workbook name if available" oninput="label=this.value"></label></div>
+ <div id="message" class="hint" role="status">${busy?'Reading workbook…':'* Required. A new session replaces the current results. Export your work before continuing.'}</div><div class="line wrap">${btn('Back to overview','go(0)','','plain')}${btn('Generate workspace','generate()','arrow','primary',busy||!customers.length||method&&!uploads[3])}</div></div>`
+}
+async function readInput(i,file){
+ if(!file||busy)return;busy=true;let token=version;render();
+ try{
+  await new Promise(r=>setTimeout(r,40));let b=await readBook(file),data=spreadsheet(b,i);if(token!==version)return;
+  uploads[i]={file:file.name,rows:data};log('Loaded '+names[i]+' · '+data.length+' rows')
+ }catch(e){uploads[i]=null;notify(e.message)}finally{busy=false;render()}
+}
+function generate(){
+ try{
+ let bp=$('sold').value;if(!bp)fail('Select one sold-to customer.');
+ let data=uploads.map(u=>u?.rows),obj=method?assemble(data,bp,str(label)):{master:data[0].filter(x=>same(x.v[0],bp)).map(x=>({...x,v:[...x.v]})),skips:[]};
+ if(!obj.master.length)fail('No matching products. Check the sold-to, billing document numbers and invoice category M.');
+ let name=str(label)||obj.master[0].v[2]||'Customer '+bp;
+ if(str(label))obj.master.forEach(x=>x.v[2]=str(label));
+ let rates=(data[1]||[]).filter(x=>same(x.bp,bp));
+ if(data[1]&&!rates.length)fail('No ratecard rows match this customer. Check Customer ID.');
+ S={...obj,name,bp,links:reconcile(obj.master,rates),files:uploads.filter((u,i)=>u&&(method?i!==0:i<2)).map(u=>u.file).join(', '),demo:false};restart();log((method?'SAP extracts':'Existing master')+' · '+obj.skips.length+' excluded billing lines · '+((data[1]?.length||0)-rates.length)+' other customer ratecard rows');go(0)
+ }catch(e){$('message').textContent=e.message}
+}
+const reports=[
+ ['aligned','Complete master','All products with selected CC mappings and a separate audit trail.'],
+ ['selected','Selected matches','Only the checked ratecard matches, in the 33-column layout.'],
+ ['positive','Positive quantity','Selected matches with CC quantity above zero.'],
+ ['requests','Business requests','Provisional, possible and unmatched lines with columns for replies.'],
+ ['rate','Ratecard reconciliation','Every CC line with matching result, reason and candidate details.'],
+ ['wbs','WBS exceptions','Products with an unresolved or conflicting WBS.'],
+ ['clean','Template only','All master rows with selected CC mappings. One sheet, 33 columns.']
+];
+function exportList(){return reports.map(([id,t,desc])=>'<div class="item"><span class="box">'+icon('file')+'</span><div class="grow"><h3>'+t+'</h3><small>'+desc+'</small></div>'+btn('Excel',"save('"+id+"')",'down','',!canSave(id))+'</div>').join('')}
+function canSave(id){return id==='selected'?picked.size>0:id==='positive'?[...picked].some(i=>+S.links[i].qty>0):id==='requests'?S.links.some(todo):id==='rate'?S.links.length>0:id==='wbs'?S.master.some(hasGap):true}
+const hasGap=x=>!x.v[24]||/WBS plant/.test(x.issue);
+function exportMenu(){dialog('Export Excel',exportList())}
+function report(id){
+ let map=new Map();for(let i of picked){let c=S.links[i];if(c.idx>=0)map.set(c.idx,c)}
+ const sheets=[],add=(name,data)=>sheets.push({name,data,widths:data[0].map((h,i)=>Math.max(14,Math.min(54,Math.max(...data.slice(0,1000).map(r=>str(r[i]).length+5)))))});
+ let output=[schema],audit=[['Output row','Product','Project','Plant','WBS','WBS method','WBS plant','Warnings','Source','Billing items','VBRK rows','VBAP rows','PRPS row','PROJ row','CC line','Match']];
+ S.master.forEach((x,i)=>{
+ let c=map.get(i),v=[...x.v];
+ if(id==='selected'&&!c||id==='positive'&&!(+c?.qty>0)||id==='wbs'&&!hasGap(x))return;
+ if(c){[c.tower,c.track,...c.attrs].forEach((val,j)=>{if(str(val))v[7+j]=val});if(c.model)v[14]=c.model}
+ output.push(v);audit.push([output.length,v[4],v[6],v[26],v[24],x.method,x.wplant,x.issue,x.ref,x.docs,x.header,x.sales,x.src,x.project,c?.ref,c?statuses[c.status]:''])
+ });
+ if(!['rate','requests'].includes(id))add('Sheet1',output);
+ if(['wbs','aligned','selected','positive'].includes(id))add('Audit',audit);
+ if(['aligned','rate','requests'].includes(id)&&S.links.length){
+ let reply=id==='requests',grid=[['CC row','Customer','Tower','Track','Type','Qty','CC device','CC product','Status','Similarity (%)','Included','Matched product','Device','Project','Reason','Other candidates',...(reply?['Confirmed product','Confirmed device','Company','Project code','Comments']:[])]];
+ S.links.forEach((c,i)=>{
+ if(reply&&!todo(c))return;
+ let v=S.master[c.idx]?.v;
+ grid.push([c.ref,c.bp,c.tower,c.track,c.attrs[0],c.qty,c.device,c.product,statuses[c.status],c.status===4?'':c.score,picked.has(i)?'Yes':'No',v?.[4],v?.[3],v?.[6],c.reason,c.suggest.filter(j=>j!==c.idx).map(j=>S.master[j].v[4]).join(' / '),...(reply?['','','','','']:[])])
+ });add(reply?'Business requests':'CC alignment',grid)
+ }
+ if(id==='aligned'){
+ if(S.skips.length)add('Excluded billing',[['Source row','Document / item','Reason'],...S.skips]);
+ add('Session',[['Time','Activity'],...logs]);
+ add('Notes',[['Scope','Details'],['Customer',S.name+' / '+S.bp],['Input',S.demo?'Synthetic demonstration':S.files||'Local Excel files'],['Validation','Preliminary only. Confirm HRQ values, classification and missing fields before migration.'],['Selection','Only selected mappings are overlaid. Existing master values are retained when no CC value was supplied.'],['WBS','For SAP exports use billable level 3 before level 1, then plant for ties.'],['Dates','Ambiguous numeric dates are checked in both orders. Conflicting partner values remain blank.']])
+ }
+ return workbook(sheets)
+}
+function save(id){
+ try{let blob=report(id);download(blob,(S.demo?'Demo_':'')+'SOM_'+str(S.bp).replace(/[^a-z0-9_-]/gi,'')+'_'+id+'.xlsx');log('Exported '+reports.find(t=>t[0]===id)[1]);$('modal').close();notify('Excel file generated. If downloads are blocked, open the HTML in your browser.')}catch(e){dialog('Export error','<p>'+esc(e.message)+'</p>')}
+}
+function render(){
+ shell();let html;
+ if(!page)html=overview();
+ else if(page===1)html=loadScreen();
+ else if(page<6){
+ let copy=['','',S.master.length+' products in this workspace. Click a product to inspect its source.','Billable level 3 takes priority. Plant breaks ties within the chosen level.','A score of 80% or higher starts selected when there is one compatible match.','Includes provisional matches, possible matches and missing products.'];
+ let key=['','','aligned','wbs','rate','requests'][page];
+ html=title(navs[page],copy[page],btn('Export Excel',"save('"+key+"')",'down','primary',!canSave(key)));
+ if(page>=4&&!S.links.length)html+='<div class="card pad line wrap"><h3>Add a CC ratecard to start matching.</h3>'+btn('Data upload','go(1)','upload')+'</div>';
+ else html+=table(page)
+ }else if(page===6)html=title('Exports','Download preliminary workbooks for '+esc(S.name)+'.')+'<div class="card pad">'+exportList()+'</div><div class="hint">Confirm missing fields, provisional matches and HRQ values before migration. Exports include all selected rows, even those hidden by filters.</div>';
+ else html=title('Activity log','Actions in this browser session.')+'<div class="card pad">'+logs.map(([t,n])=>'<div class="item">'+icon('clock')+'<small>'+esc(t)+'</small>'+esc(n)+'</div>').join('')+'</div>';
+ $('view').innerHTML=html;if($('results'))refresh()
+}
+restart();render()
+</script></body></html>
