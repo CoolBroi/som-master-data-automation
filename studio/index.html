@@ -297,7 +297,7 @@ function shell(){
 function dialog(title,html){let d=$('modal');d.innerHTML='<div class="line"><h2>'+esc(title)+'</h2>'+ib('close','Close',"$('modal').close()")+'</div>'+html;d.showModal()}
 function workspace(){if(busy)return;dialog('Workspace','<p>Only the current session is held in memory. Download your changes before switching.</p>'+btn('Import workbooks','go(1)','upload','primary')+'<br>'+btn('Reset to sample data','resetDemo()','reset'))}
 function resetDemo(){if(busy)return;version++;S=demo();uploads=[];label='';restart();go(0)}
-function help(){dialog('Using SOM Studio',`<p>Start with <b>Data upload</b>. Load a SOM master in the original 33-column format, or build one from the SAP billing exports. Add the CC file to compare Tower and Track.</p><p>Exact matches use customer, device and product plus company and project when available. An 80% word overlap or a unique Track match is provisional. Click a line to choose a different eligible product. Selected rows are included in the aligned export.</p><p>WBS uses billable level 3 first, then level 1. Plant breaks ties. A single candidate with a plant mismatch is flagged. Historical billing is a starting point. Confirm missing fields and HRQ values before migration.</p><p>Imports stay in this browser tab. Refresh clears your files and decisions. No data is sent to SAP.</p>`+btn('Open data upload','go(1)','upload','primary'))}
+function help(){dialog('Using SOM Studio',`<p>Start with <b>Data upload</b>. Load a SOM master in the original 33-column format, or build one from the SAP billing exports. Add the CC file to compare Tower and Track.</p><p>Exact matches use customer, device and product plus company and project when available. An 80% word overlap or a unique Track match is provisional. Click a line to choose a different eligible product. Export selected downloads checked matches. Export all includes every ratecard line for the loaded customer, even when you filter the table. The SOM draft leaves unresolved SAP fields blank.</p><p>WBS uses billable level 3 first, then level 1. Plant breaks ties. A single candidate with a plant mismatch is flagged. Historical billing is a starting point. Confirm missing fields and HRQ values before migration.</p><p>Imports stay in this browser tab. Refresh clears your files and decisions. No data is sent to SAP.</p>`+btn('Open data upload','go(1)','upload','primary'))}
 function title(t,p,buttons=''){return '<div class="title"><div><h1>'+t+'</h1><p>'+p+'</p></div><div class="flex wrap">'+buttons+'</div></div>'}
 function segments(){return '<div class="segment">'+btn('All lines','scopeChange(false)','',positive?'':'on')+btn('Qty > 0','scopeChange(true)','',positive?'on':'')+'</div>'}
 function scopeChange(x){positive=x;offset=0;render()}
@@ -350,7 +350,7 @@ function refresh(){
  return '<tr onclick="'+fn+'">'+(check?'<td onclick="event.stopPropagation()"><input type="checkbox" aria-label="Include line '+(i+1)+'" onchange="togglePick('+i+',this.checked)" '+(picked.has(i)?'checked ':'')+(x.idx<0?'disabled':'')+'></td>':'')+data+'<td>'+ib('right','View details','event.stopPropagation();'+fn)+'</td></tr>'
  }).join('');
  $('results').innerHTML='<div class="scroll"><table><thead><tr>'+(check?'<th><input type="checkbox" aria-label="Select all matched rows in this filter" onchange="bulk(this.checked)" '+(all?'checked ':'')+(filtered.length?'':'disabled')+'></th>':'')+headers.map(h=>'<th>'+h+'</th>').join('')+'<th></th></tr></thead><tbody>'+cells+'</tbody></table></div>'+(cells?'':'<div class="empty">No rows here. Change your filter or import a workbook.</div>')+
- '<div class="foot"><span>'+(rows.length?(offset+1)+'–'+Math.min(offset+size,rows.length)+' of '+count(rows.length):'0 rows')+(check?' &nbsp; / &nbsp; '+picked.size+' selected in total':'')+'</span><div class="flex wrap">'+(check?btn('Restore 80%+','restore()','reset','link')+btn('Export selected',"save('selected')",'down','primary',!picked.size):'')+btn('','move(-1)','left','',!offset)+btn('','move(1)','right','',offset+size>=rows.length)+'</div></div>'
+ '<div class="foot"><span>'+(rows.length?(offset+1)+'–'+Math.min(offset+size,rows.length)+' of '+count(rows.length):'0 rows')+(check?' &nbsp; / &nbsp; '+picked.size+' selected in total':'')+'</span><div class="flex wrap">'+(check?btn('Restore 80%+','restore()','reset','link')+btn('Export selected',"save('selected')",'down','',!picked.size)+exportAllButton():'')+btn('','move(-1)','left','',!offset)+btn('','move(1)','right','',offset+size>=rows.length)+'</div></div>'
 }
 function move(i){offset+=(page?limit:6)*i;refresh()}
 function togglePick(i,b){if(b)picked.add(i);else picked.delete(i);log((b?'Selected ':'Excluded ')+S.links[i].ref);refresh()}
@@ -399,7 +399,11 @@ function generate(){
  S={...obj,name,bp,links:reconcile(obj.master,rates),files:uploads.filter((u,i)=>u&&(method?i!==0:i<2)).map(u=>u.file).join(', '),demo:false};restart();log((method?'SAP extracts':'Existing master')+' · '+obj.skips.length+' excluded billing lines · '+((data[1]?.length||0)-rates.length)+' other customer ratecard rows');go(0)
  }catch(e){$('message').textContent=e.message}
 }
+function exportAllButton(){
+ return btn('Export all ('+count(S.links.length)+')',"save('all')",'down','primary',!canSave('all'))
+}
 const reports=[
+ ['all','All ratecard lines','Every line for this customer, including unchecked, unmatched and zero-quantity rows. Includes a 33-column SOM draft.'],
  ['aligned','Complete master','All products with selected CC mappings and a separate audit trail.'],
  ['selected','Selected matches','Only the checked ratecard matches, in the 33-column layout.'],
  ['positive','Positive quantity','Selected matches with CC quantity above zero.'],
@@ -409,28 +413,46 @@ const reports=[
  ['clean','Template only','All master rows with selected CC mappings. One sheet, 33 columns.']
 ];
 function exportList(){return reports.map(([id,t,desc])=>'<div class="item"><span class="box">'+icon('file')+'</span><div class="grow"><h3>'+t+'</h3><small>'+desc+'</small></div>'+btn('Excel',"save('"+id+"')",'down','',!canSave(id))+'</div>').join('')}
-function canSave(id){return id==='selected'?picked.size>0:id==='positive'?[...picked].some(i=>+S.links[i].qty>0):id==='requests'?S.links.some(todo):id==='rate'?S.links.length>0:id==='wbs'?S.master.some(hasGap):true}
+function canSave(id){return id==='selected'?picked.size>0:id==='positive'?[...picked].some(i=>+S.links[i].qty>0):id==='requests'?S.links.some(todo):['all','rate'].includes(id)?S.links.length>0:id==='wbs'?S.master.some(hasGap):true}
 const hasGap=x=>!x.v[24]||/WBS plant/.test(x.issue);
 function exportMenu(){dialog('Export Excel',exportList())}
 function report(id){
  let map=new Map();for(let i of picked){let c=S.links[i];if(c.idx>=0)map.set(c.idx,c)}
  const sheets=[],add=(name,data)=>sheets.push({name,data,widths:data[0].map((h,i)=>Math.max(14,Math.min(54,Math.max(...data.slice(0,1000).map(r=>str(r[i]).length+5)))))});
  let output=[schema],audit=[['Output row','Product','Project','Plant','WBS','WBS method','WBS plant','Warnings','Source','Billing items','VBRK rows','VBAP rows','PRPS row','PROJ row','CC line','Match']];
- S.master.forEach((x,i)=>{
- let c=map.get(i),v=[...x.v];
- if(id==='selected'&&!c||id==='positive'&&!(+c?.qty>0)||id==='wbs'&&!hasGap(x))return;
+ function appendProduct(x,c){
+ let v=x?[...x.v]:Array(schema.length).fill('');
+ // For unlinked lines retain only fields supplied by CC. Never use a suggested SAP product.
+ if(!x)Object.assign(v,{0:c.bp,3:c.device,4:c.product,15:c.co??''});
  if(c){[c.tower,c.track,...c.attrs].forEach((val,j)=>{if(str(val))v[7+j]=val});if(c.model)v[14]=c.model}
- output.push(v);audit.push([output.length,v[4],v[6],v[26],v[24],x.method,x.wplant,x.issue,x.ref,x.docs,x.header,x.sales,x.src,x.project,c?.ref,c?statuses[c.status]:''])
- });
- if(!['rate','requests'].includes(id))add('Sheet1',output);
+ output.push(v);audit.push([output.length,v[4],v[6],v[26],v[24],x?.method,x?.wplant,x?x.issue:c.reason,x?.ref,x?.docs,x?.header,x?.sales,x?.src,x?.project,c?.ref,c?statuses[c.status]:''])
+ }
+ if(id==='all'){
+   S.links.forEach(c=>appendProduct(S.master[c.idx],c));
+ }else if(!['rate','requests'].includes(id)){
+   S.master.forEach((x,i)=>{
+    let c=map.get(i);
+    if(id==='selected'&&!c||id==='positive'&&!(+c?.qty>0)||id==='wbs'&&!hasGap(x))return;
+    appendProduct(x,c)
+   });
+   add('Sheet1',output)
+ }
  if(['wbs','aligned','selected','positive'].includes(id))add('Audit',audit);
- if(['aligned','rate','requests'].includes(id)&&S.links.length){
+ if(['all','aligned','rate','requests'].includes(id)&&S.links.length){
  let reply=id==='requests',grid=[['CC row','Customer','Tower','Track','Type','Qty','CC device','CC product','Status','Similarity (%)','Included','Matched product','Device','Project','Reason','Other candidates',...(reply?['Confirmed product','Confirmed device','Company','Project code','Comments']:[])]];
  S.links.forEach((c,i)=>{
  if(reply&&!todo(c))return;
  let v=S.master[c.idx]?.v;
  grid.push([c.ref,c.bp,c.tower,c.track,c.attrs[0],c.qty,c.device,c.product,statuses[c.status],c.status===4?'':c.score,picked.has(i)?'Yes':'No',v?.[4],v?.[3],v?.[6],c.reason,c.suggest.filter(j=>j!==c.idx).map(j=>S.master[j].v[4]).join(' / '),...(reply?['','','','','']:[])])
- });add(reply?'Business requests':'CC alignment',grid)
+ });
+ if(id==='all'){
+   grid[0][10]='Selected in app';
+   grid[0].push('CC project','CC company','Rating model','Category','Attribute 6','Attribute 7');
+   S.links.forEach((c,i)=>grid[i+1].push(c.proj,c.co,c.model,...c.attrs.slice(1)));
+   add('All ratecard lines',grid);
+   add('SOM draft',output);
+   add('Audit',audit);
+ }else add(reply?'Business requests':'CC alignment',grid)
  }
  if(id==='aligned'){
  if(S.skips.length)add('Excluded billing',[['Source row','Document / item','Reason'],...S.skips]);
@@ -440,7 +462,7 @@ function report(id){
  return workbook(sheets)
 }
 function save(id){
- try{let blob=report(id);download(blob,(S.demo?'Demo_':'')+'SOM_'+str(S.bp).replace(/[^a-z0-9_-]/gi,'')+'_'+id+'.xlsx');log('Exported '+reports.find(t=>t[0]===id)[1]);$('modal').close();notify('Excel file generated. If downloads are blocked, open the HTML in your browser.')}catch(e){dialog('Export error','<p>'+esc(e.message)+'</p>')}
+ try{if(!canSave(id))return;let blob=report(id);download(blob,(S.demo?'Demo_':'')+'SOM_'+str(S.bp).replace(/[^a-z0-9_-]/gi,'')+'_'+id+'.xlsx');log('Exported '+reports.find(t=>t[0]===id)[1]);$('modal').close();notify(id==='all'?'Exported all '+count(S.links.length)+' ratecard lines.':'Excel file generated. If downloads are blocked, open the HTML in your browser.')}catch(e){dialog('Export error','<p>'+esc(e.message)+'</p>')}
 }
 function render(){
  shell();let html;
@@ -449,10 +471,10 @@ function render(){
  else if(page<6){
  let copy=['','',S.master.length+' products in this workspace. Click a product to inspect its source.','Billable level 3 takes priority. Plant breaks ties within the chosen level.','A score of 80% or higher starts selected when there is one compatible match.','Includes provisional matches, possible matches and missing products.'];
  let key=['','','aligned','wbs','rate','requests'][page];
- html=title(navs[page],copy[page],btn('Export Excel',"save('"+key+"')",'down','primary',!canSave(key)));
+ html=title(navs[page],copy[page],page===4?exportAllButton():btn('Export Excel',"save('"+key+"')",'down','primary',!canSave(key)));
  if(page>=4&&!S.links.length)html+='<div class="card pad line wrap"><h3>Add a CC ratecard to start matching.</h3>'+btn('Data upload','go(1)','upload')+'</div>';
  else html+=table(page)
- }else if(page===6)html=title('Exports','Download preliminary workbooks for '+esc(S.name)+'.')+'<div class="card pad">'+exportList()+'</div><div class="hint">Confirm missing fields, provisional matches and HRQ values before migration. Exports include all selected rows, even those hidden by filters.</div>';
+ }else if(page===6)html=title('Exports','Download preliminary workbooks for '+esc(S.name)+'.')+'<div class="card pad">'+exportList()+'</div><div class="hint">Confirm missing fields, provisional matches and HRQ values before migration. All ratecard lines ignores filters and checkboxes. Selected matches includes checked rows across all pages.</div>';
  else html=title('Activity log','Actions in this browser session.')+'<div class="card pad">'+logs.map(([t,n])=>'<div class="item">'+icon('clock')+'<small>'+esc(t)+'</small>'+esc(n)+'</div>').join('')+'</div>';
  $('view').innerHTML=html;if($('results'))refresh()
 }
