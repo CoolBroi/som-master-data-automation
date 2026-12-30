@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>SOM Studio • Migration workspace</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>SOM Studio V4 • Migration workspace</title>
 <style>
 *{box-sizing:border-box}body{margin:0;--ink:#162039;--mut:#68758a;--page:#f5f7fb;--card:white;--line:#e3e8ef;--soft:#f7f9fc;--blue:#2758de;--shade:#ecf1ff;--nav:#101c32;--green:#068267;--glow:#e4f8f1;--red:#b94151;--rose:#ffedf0;--amber:#a3640d;--honey:#fff3dc;--side:232px;font:14px/1.45 Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--page);font-variant-numeric:tabular-nums}
 body.dark{color-scheme:dark;--ink:#eef3fc;--mut:#a1b1cb;--card:#182338;--line:#2a3852;--page:#0e1626;--soft:#1f2e47;--blue:#90afff;--shade:#233961;--green:#65dbc2;--glow:#143d3a;--red:#ff99a2;--rose:#472539;--amber:#ffd48b;--honey:#463621}
@@ -129,13 +129,23 @@ const names=['SOM master','CC ratecard','VBRK','VBRP','VBAP','PRPS','PROJ'];
 const aliases=[
 ['Customer ID','SOW Product Name','HRQ Project Code'],
 ['Customer ID','Tower','Track','Rating Model'],
-['Bill. Doc.|VBELN','Sold-to|KUNAG','Doc.Cat.|VBTYP','Billing Date|FKDAT'],
+['Bill. Doc.|VBELN','Sold-to|Sold-to party|KUNAG|KUNAG_ANA','Doc.Cat.|VBTYP|Billing Document Category|VBTYP_ANA|SD Document Category|Document Category','Billing Date|FKDAT|FKDAT_ANA'],
 ['Bill. Doc.|VBELN','Item|POSNR','Item Description|ARKTX','Project definition|Project Code|PSPID','Plnt|Plant|WERKS'],
 ['Sales Doc.|VBELN','SDItem|POSNR'],
 ['WBS Elem|PSPNR','Lev|Level|STUFE','Bill|Billable|FAKKZ','Plnt|Plant|WERKS'],
 ['Project definition|PSPID','CustomerSOW|Customer SOW']];
 const id=x=>str(x).toUpperCase().replace(/^0+(?=\d+$)/,''),code=x=>id(x).replace(/[ /]/g,''),same=(a,b)=>id(a)===id(b);
 const distinct=a=>[...new Set(a)],single=a=>distinct(a).length===1?a[0]:'';
+// Use the billing document category, not the preceding sales document category.
+function billingCategoryIndex(h){
+ const positions=labels=>h.flatMap((x,i)=>labels.includes(x)?[i]:[]);
+ const technical=positions(['vbtyp ana','billing document category','billing doc category','billing doc cat']);
+ if(technical.length)return technical.length===1?technical[0]:-1;
+ const choices=positions(['vbtyp','doc cat','document category','sd document category']);
+ if(choices.length===1)return choices[0];
+ const besideType=choices.filter(i=>['billt','billing type','fkart','fkart ana'].includes(h[i+1]));
+ return besideType.length===1?besideType[0]:-1
+}
 function spreadsheet(book,type){
  let out=[];
  const history=new Map();
@@ -146,7 +156,19 @@ function spreadsheet(book,type){
  for(const s of book.sheets){
   let header=s.rows.slice(0,50).find(r=>aliases[type].every(a=>a.split('|').some(k=>r.v.some(v=>norm(v)===norm(k)))));
   if(!header)continue;
-  const h=header.v.map(norm),idx=(q,which=0)=>{for(let k of q.split('|')){let n=h.reduce((a,x,i)=>x===norm(k)?[...a,i]:a,[])[which];if(n!==undefined)return n}return -1};
+  const h=header.v.map(norm),columns=new Map(),lookup=new Map();
+  h.forEach((field,i)=>{if(!columns.has(field))columns.set(field,[]);columns.get(field).push(i)});
+  const idx=(q,which=0)=>{
+   const key=q+'#'+which;
+   if(!lookup.has(key)){
+    const result=q.split('|').map(k=>columns.get(norm(k))?.[which]).find(n=>n!==undefined);
+    lookup.set(key,result??-1)
+   }
+   return lookup.get(key)
+  };
+  const catIndex=billingCategoryIndex(h);
+  const hasFlag=idx('Can|FKSTO|FKSTO_ANA|Cancelled|Billing document is cancelled')>=0;
+  const hasRef=idx('CancBillDc|SFAKN|SFAKN_ANA|Cancelled billing document')>=0;
   if(!type&&!schema.every((x,i)=>norm(x)===h[i]))fail('Use the 33-column SOM master format. Keep the original column order.');
   for(let row of s.rows){
    if(row.num<=header.num)continue;
@@ -159,8 +181,19 @@ function spreadsheet(book,type){
     let qty=get('Qty|Quantity|Output 2 Value');
     for(let i=0;i<h.length;i++)if(/^output \d+ name$/.test(h[i])&&norm(v[i])==='qty')qty=v[i+1];
     out.push({bp,co,proj:get('Project Code'),ref,tower,track,qty,device:str(get('Device ID')),product:str(get('SOW Product Name')||v[h.findIndex(x=>x?.startsWith('sow product name'))]),model:get('Rating Model'),attrs:['Type','Category','Attribute 6','Attribute 7'].map(q=>get(q))});continue}
-   if(type===2)out.push({bp,ref,doc:id(get('Bill. Doc.|VBELN')),cat:id(get('Doc.Cat.|VBTYP')),can:get('Can|FKSTO'),canc:id(get('CancBillDc|SFAKN')),date:get('Billing Date|FKDAT'),co,curr:get('Crcy|WAERK'),csow:get('CustomerSOW'),channel:get('DChl|VTWEG')});
-   if(type===3)out.push({bp,ref,doc:id(get('Bill. Doc.|VBELN')),item:id(get('Item|POSNR')),sale:id(get('Sales Doc.|AUBEL')),pos:id(get('SDItem|AUPOS')),plant,proj,co,dev:str(get('StatKF|Device ID')),product:str(get('Item Description|ARKTX')),division:get('Dv|SPART'),category:get('Project Category'),aag:get('AAGM|KTGRM'),ship:get('Ship-to|KUNWE'),bill:get('Bill-to|KUNRE')});
+   if(type===2||type===3){
+    const billing={
+     bp:get('Sold-to|Sold-to party|KUNAG|KUNAG_ANA|Customer ID'),ref,doc:id(get('Bill. Doc.|VBELN')),
+     cat:catIndex<0?'':id(v[catIndex]),can:id(get('Can|FKSTO|FKSTO_ANA|Cancelled|Billing document is cancelled')),
+     canc:id(get('CancBillDc|SFAKN|SFAKN_ANA|Cancelled billing document')),hasFlag,hasRef,
+     date:get('Billing Date|FKDAT|FKDAT_ANA'),co:co||get('BUKRS_ANA'),
+     curr:get('Crcy|WAERK|WAERK_ANA|Currency'),csow:get('CustomerSOW|Customer SOW|CSOW|HRQ CSOW Number'),
+     channel:get('DChl|VTWEG|VTWEG_ANA|Distribution Channel')
+    };
+    if(book.epoch&&typeof billing.date==='number'&&billing.date<100000)billing.date+=1462;
+    if(type===2){out.push(billing);continue}
+    out.push({...billing,item:id(get('Item|POSNR')),sale:id(get('Sales Doc.|AUBEL')),pos:id(get('SDItem|AUPOS')),plant,proj,dev:str(get('StatKF|Device ID')),product:str(get('Item Description|ARKTX')),division:get('Dv|SPART'),category:get('Project Category'),aag:get('AAGM|KTGRM'),ship:get('Ship-to|KUNWE'),bill:get('Bill-to|KUNRE')})
+   }
    if(type===4)out.push({ref,sale:id(get('Sales Doc.|VBELN')),pos:id(get('SDItem|POSNR')),bp,reject:get('Rj|ABGRU')});
    if(type===5){let label=get('WBS Element',1)||get('POSID_EDIT|WBS Element|POSID');
     out.push({ref,label,proj:code(str(label).split('.')[0]),internal:id(get('Appropriate project|PSPHI')),plant,level:+get('Lev|Level|STUFE'),bill:id(get('Bill|Billable|FAKKZ')),co})}
@@ -185,10 +218,21 @@ function billingDate(x,swap=false){
  m=s.match(/^(\d{1,2})([./])(\d{1,2})\2(\d{4})/);if(!m)return '';
  let a=m[1],b=m[3];if(m[2]==='.'||+a>12)[a,b]=[b,a];return m[4]+'-'+a.padStart(2,'0')+'-'+b.padStart(2,'0')
 }
+// A partial VBRK extract can enrich individual documents without suppressing the rest.
 function assemble(data,bp,name){
- let [, ,H,P,A=[],W=[],R=[]]=data;
- let byDoc=new Map(),cancel=new Set(H.map(x=>x.canc).filter(Boolean)),sales=new Map(A.map(x=>[x.sale+'/'+x.pos,x])),byP=new Map(),pool=new Map(),group=new Map(),seen=new Set(),skips=[];
- for(let h of H)if(same(h.bp,bp)&&h.doc){if(byDoc.has(h.doc))fail('Duplicate billing header '+h.doc);byDoc.set(h.doc,h)}
+ const H=data[2]||[],P=data[3]||[],A=data[4]||[],W=data[5]||[],R=data[6]||[];
+ if(!P.length)fail('Upload VBRP to build the master.');
+ if(!H.length&&P.every(p=>!p.bp))fail('Include Sold-to in VBRP or upload VBRK.');
+ const byDoc=new Map(),cancel=new Set(),sales=new Map(A.map(x=>[x.sale+'/'+x.pos,x])),byP=new Map(),pool=new Map(),group=new Map(),seen=new Set(),skips=[];
+ for(const h of H)if(h.doc){
+  if(byDoc.has(h.doc))fail('Duplicate VBRK header '+h.doc);
+  byDoc.set(h.doc,h)
+ }
+ for(const p of [...P,...H]){
+  if(p.canc&&p.canc!=='0')cancel.add(p.canc);
+  if(p.doc&&(p.cat==='N'||(p.can&&!['0','FALSE'].includes(p.can))||(p.canc&&p.canc!=='0')))cancel.add(p.doc)
+ }
+ let fromItems=0,fromHeaders=0,unclassified=0,missingDates=0,limited=0;
  let validR=R.filter(x=>!x.bp||same(x.bp,bp)),intern=new Map(R.filter(x=>x.internal).map(x=>[x.internal,x]));
  for(let x of validR){if(byP.has(x.proj))fail('Duplicate PROJ definition '+x.proj);byP.set(x.proj,x)}
  for(let w of W){
@@ -196,26 +240,56 @@ function assemble(data,bp,name){
   let k=r?.proj||w.proj;if(!k)continue;
   if(!pool.has(k))pool.set(k,[]);pool.get(k).push(w)
  }
- for(let p of P){
-  let h=byDoc.get(p.doc),key=p.doc+'/'+p.item;
-  if(!h||p.bp&&!same(bp,p.bp)||h.cat!=='M'||h.can||h.canc||cancel.has(p.doc)||seen.has(key)||!p.product){
-   skips.push([p.ref,key,!h?'Outside customer or missing header':p.bp&&!same(bp,p.bp)?'Customer conflict':h.cat!=='M'?'Document category '+h.cat:h.can||h.canc||cancel.has(p.doc)?'Cancelled':!p.product?'No description':'Repeated billing key']);continue}
+ for(const p of P){
+  const head=byDoc.get(p.doc),key=p.doc+'/'+p.item;
+  const exclude=reason=>skips.push([p.ref,key,reason]);
+  if(!p.doc||!p.item){exclude('Missing document or item');continue}
+  if(p.bp&&head?.bp&&!same(p.bp,head.bp)){exclude('Customer conflict');continue}
+  const sold=head?.bp||p.bp;
+  if(!sold||!same(sold,bp)){exclude(sold?'Outside customer':'Missing sold-to');continue}
+  if(p.cat&&head?.cat&&head.cat!==p.cat&&['N','O','U'].includes(p.cat)&&head.cat==='M'){
+   exclude('Conflicting billing categories');continue
+  }
+  const cat=head?.cat||p.cat;
+  if(!cat){exclude('Missing or ambiguous billing category');unclassified++;continue}
+  if(cat!=='M'){exclude('Document category '+cat);continue}
+  if(cancel.has(p.doc)){exclude('Cancelled');continue}
+  if(!p.product){exclude('No description');continue}
+  if(seen.has(key)){exclude('Repeated billing key');continue}
+  const date=billingDate(head?.date)?head.date:p.date;
+  const h={bp:sold,ref:head?.ref,co:head?.co||p.co,date,curr:head?.curr||p.curr,
+   channel:head?.channel||p.channel,csow:head?.csow||p.csow,
+   conflict:!!(head?.csow&&p.csow&&!same(head.csow,p.csow)),
+   missingHeader:!!H.length&&!head,limited:!(head?.hasFlag||p.hasFlag),
+   noCancelCheck:!(head?.hasFlag||p.hasFlag||head?.hasRef||p.hasRef)};
+  if(!billingDate(date))missingDates++;
+  if(h.limited)limited++;
+  if(head)fromHeaders++;else fromItems++;
   seen.add(key);
   let u=JSON.stringify([id(p.product),id(p.dev),code(p.proj),id(p.co||h.co),id(p.plant)]);
   if(!group.has(u))group.set(u,[]);
   group.get(u).push({...p,h,a:sales.get(p.sale+'/'+p.pos)})
  }
+ if(unclassified&&!group.size)fail('Cannot identify invoice rows. Include the billing Doc.Cat. next to BillT, rename it Billing Document Category, or add VBRK.');
  const master=[];
  for(let vs of group.values()){
   let latest=flip=>{let dates=vs.map(x=>billingDate(x.h.date,flip)),dt=dates.slice().sort().at(-1);return vs.filter((x,i)=>dates[i]===dt)};
   let top=latest(false),both=distinct([...top,...latest(true)]),x=top[0],h=x.h,co=x.co||h.co,pr=byP.get(code(x.proj)),ws=allocate(pool.get(code(x.proj))||[],x.plant,co);
   const pick=f=>single(both.map(f));
-  let cs=pick(t=>t.h.csow),conflict=cs&&pr?.sow&&!same(cs,pr.sow);
+  let cs=pick(t=>t.h.csow),conflict=both.some(t=>t.h.conflict)||distinct(both.map(t=>id(t.h.csow)).filter(Boolean)).length>1||!!(cs&&pr?.sow&&!same(cs,pr.sow));
+  const csowSource=conflict?'Conflict':pr?.sow?'PROJ':cs?distinct(both.map(t=>byDoc.get(t.doc)?.csow?'VBRK':'VBRP')).join(' + '):'Missing';
   let v=Array(33).fill('');Object.assign(v,{0:h.bp,2:name,3:x.dev,4:x.product,6:x.proj,15:co,20:pick(t=>t.h.channel),21:pick(t=>t.division),22:pick(t=>t.category),23:pick(t=>t.aag),24:ws.wbs||'',25:conflict?'':pr?.sow||cs,26:x.plant,27:pick(t=>t.h.curr),29:pick(t=>t.bill),30:pick(t=>t.ship)});
-  let issue=[ws.issue,!x.dev&&'Missing device',!pr&&'Missing PROJ',conflict&&'Conflicting SOW',!v[29]&&'Check bill-to',!v[30]&&'Check ship-to',both.length>top.length&&'Ambiguous billing date',top.length>1&&'Latest billing tie',A.length&&vs.some(i=>!i.a||i.a.bp&&!same(i.a.bp,bp))?'Check sales link':'',vs.some(i=>i.a?.reject)&&'Rejected sales item'].filter(Boolean).join(' · ');
-  master.push({...ws,v,issue,ref:'VBRP '+vs.map(i=>i.ref).join(', '),docs:both.map(t=>t.doc+'/'+t.item).join(', '),sales:distinct(vs.map(i=>i.a?.ref).filter(Boolean)).join(', '),project:pr?.ref,header:distinct(vs.map(i=>i.h.ref)).join(', ')})
+  let issue=[ws.issue,!conflict&&!v[25]&&'Missing CSOW',vs.some(t=>t.h.missingHeader)&&'VBRK header missing, used VBRP',vs.some(t=>!billingDate(t.h.date))&&'Missing billing date, verify latest item',vs.some(t=>t.h.noCancelCheck)?'Cancellation fields unavailable':vs.some(t=>t.h.limited)&&'Cancellation check limited to exported references',!x.dev&&'Missing device',!pr&&'Missing PROJ',conflict&&'Conflicting SOW',!v[29]&&'Check bill-to',!v[30]&&'Check ship-to',both.length>top.length&&'Ambiguous billing date',top.length>1&&'Latest billing tie',A.length&&vs.some(i=>!i.a||i.a.bp&&!same(i.a.bp,bp))?'Check sales link':'',vs.some(i=>i.a?.reject)&&'Rejected sales item'].filter(Boolean).join(' · ');
+  master.push({...ws,v,issue,csowSource,ref:'VBRP '+vs.map(i=>i.ref).join(', '),docs:both.map(t=>t.doc+'/'+t.item).join(', '),sales:distinct(vs.map(i=>i.a?.ref).filter(Boolean)).join(', '),project:pr?.ref,header:distinct(vs.map(i=>i.h.ref).filter(Boolean)).join(', ')})
  }
- return {master,skips}
+ const missing=master.filter(x=>!x.v[25]).length;
+ const mode=!H.length?'VBRP only':fromItems?'VBRP with partial VBRK':'VBRP + VBRK';
+ const summary=[mode+' for billing',count(fromItems+fromHeaders)+' invoice lines',count(skips.length)+' excluded',
+   H.length&&fromItems&&count(fromItems)+' without VBRK headers',unclassified&&count(unclassified)+' without a clear billing category',
+   missingDates&&count(missingDates)+' missing billing dates',missing&&count(missing)+' products missing CSOW'].filter(Boolean).join(' · ');
+ const guidance=[limited&&'Cancellation checks are limited to the supplied fields and documents. Include VBRK with cancellation flags for additional checks.',
+   missing&&'Add PROJ or VBRK to fill available CSOW numbers. Unresolved values stay blank.'].filter(Boolean).join(' ');
+ return {master,skips,summary,guidance}
 }
 const words=s=>norm(s).replace(/\b(mgmt|mgt)\b/g,'management').replace(/\bserv\b/g,'services').replace(/\b(orf|arf|and)\b/g,'').split(' ').filter(Boolean);
 function score(left,right){
@@ -288,7 +362,7 @@ const ib=(k,label,fn)=>`<button class="plain" title="${label}" aria-label="${lab
 const count=n=>n.toLocaleString('en-US'), statuses=['Exact','Provisional','Possible','Unmatched','Confirmed'],colors=['#14b398','#5575ed','#f0aa41','#ee7180','#07836c'],tints=['good','','warn','bad','good'];
 const badge=(t,c='')=>'<span class="pill '+c+'"><i class="dot"></i>'+esc(t)+'</span>';
 const navs=['Overview','Data upload','Master data','WBS mapping','Ratecard matching','Business requests','Exports','Activity log'],icons=['home','upload','db','wbs','match','mail','down','clock'];
-let S=demo(),page=0,positive=false,search='',filter='',tower='',offset=0,rows=[],uploads=[],method=0,label='',busy=false,notice,logs=[],picked=new Set(),limit=20,version=0;
+let S=demo(),page=0,positive=false,search='',filter='',tower='',offset=0,rows=[],uploads=[],method=1,label='',busy=false,notice,logs=[],picked=new Set(),limit=20,version=0;
 const labels=['Master products','Ratecard lines','Aligned','Open items'];
 function notify(text){clearTimeout(notice);$('toast').textContent=text;$('toast').hidden=false;notice=setTimeout(()=>$('toast').hidden=true,3800)}
 function log(t){logs.unshift([new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),t])}
@@ -306,7 +380,7 @@ function shell(){
 function dialog(title,html){let d=$('modal');d.innerHTML='<div class="line"><h2>'+esc(title)+'</h2>'+ib('close','Close',"$('modal').close()")+'</div>'+html;if(!d.open)d.showModal()}
 function workspace(){if(busy)return;dialog('Workspace','<p>Only the current session is held in memory. Download your changes before switching.</p>'+btn('Import workbooks','go(1)','upload','primary')+'<br>'+btn('Reset to sample data','resetDemo()','reset'))}
 function resetDemo(){if(busy)return;version++;S=demo();uploads=[];label='';restart();go(0)}
-function help(){dialog('Using SOM Studio',`<p>Start with <b>Data upload</b>. Load a SOM master in the original 33-column format, or build one from the SAP billing exports. Add the CC file to compare Tower and Track.</p><p>Exact matches use customer, device and product plus company and project when available. An 80% word overlap or a unique Track match is provisional. Click a line to choose a different eligible product. Export selected downloads checked matches. If downloads are blocked, open the saved HTML file directly in Chrome or Edge. You can also copy each sheet from the export window into Excel. Export all includes every ratecard line for the loaded customer, even when you filter the table. The SOM draft leaves unresolved SAP fields blank.</p><p>WBS uses billable level 3 first, then level 1. Plant breaks ties. A single candidate with a plant mismatch is flagged. Historical billing is a starting point. Confirm missing fields and HRQ values before migration.</p><p>Imports stay in this browser tab. Refresh clears your files and decisions. No data is sent to SAP.</p>`+btn('Open data upload','go(1)','upload','primary'))}
+function help(){dialog('Using SOM Studio',`<p>Start with <b>Data upload</b>. Upload VBRP to build a master, or use an existing 33-column SOM master. VBRK adds billing checks and CSOW. VBAP adds sales checks. Both are optional. Add the CC file to compare Tower and Track.</p><p>Exact matches use customer, device and product plus company and project when available. An 80% word overlap or a unique Track match is provisional. Click a line to choose a different eligible product. Export selected downloads checked matches. If downloads are blocked, open the saved HTML file directly in Chrome or Edge. You can also copy each sheet from the export window into Excel. Export all includes every ratecard line for the loaded customer, even when you filter the table. The SOM draft leaves unresolved SAP fields blank.</p><p>WBS uses billable level 3 first, then level 1. Plant breaks ties. A single candidate with a plant mismatch is flagged. Historical billing is a starting point. Confirm missing fields and HRQ values before migration.</p><p>Imports stay in this browser tab. Refresh clears your files and decisions. No data is sent to SAP.</p>`+btn('Open data upload','go(1)','upload','primary'))}
 function title(t,p,buttons=''){return '<div class="title"><div><h1>'+t+'</h1><p>'+p+'</p></div><div class="flex wrap">'+buttons+'</div></div>'}
 function segments(){return '<div class="segment">'+btn('All lines','scopeChange(false)','',positive?'':'on')+btn('Qty > 0','scopeChange(true)','',positive?'on':'')+'</div>'}
 function scopeChange(x){positive=x;offset=0;render()}
@@ -316,6 +390,7 @@ function overview(){
  let cards=[[S.master.length,dev+' with device IDs','box','',2],[total,arr.filter(c=>Number(c.qty)>0).length+' positive quantity','file','',4],[ok,rate(ok,total)+' of ratecard lines','check','good',4],[open,nums[2]+' possible matches','alert','warn',5]];
  let html=title('Migration overview','Product coverage and ratecard matching for '+esc(S.name)+'.',btn('Export Excel',"exportMenu()",'down')+btn('New migration','go(1)','plus','primary'));
  html+='<div class="stats">'+cards.map(([n,desc,k,cl,p],i)=>btn('<div class="line">'+labels[i]+'<span class="box '+cl+'" '+(i===1?'style="color:#8253d8;background:#efeaff"':'')+'>'+icon(k)+'</span></div><b>'+count(n)+'</b><small>'+desc+'</small>',"go("+p+",'"+(['','','Aligned','Open'][i])+"')",'','stat')).join('')+'</div>';
+ if(S.summary)html+='<div class="hint"><b>'+esc(S.summary)+'</b>'+(S.guidance?'<br>'+esc(S.guidance):'')+'</div>';
  if(!S.links.length)return html+'<div class="card pad line wrap"><h2>Import a CC ratecard to compare products</h2>'+btn('Add ratecard','go(1)','upload')+'</div><br>'+table(2);
  let pos=0,arcs=nums.map((n,i)=>{let frac=n*100/total,off=pos;pos+=frac;let gap=frac===100?0:Math.min(.65,frac/4);return n?`<circle cx="60" cy="60" r="50" pathLength="100" stroke="${colors[i]}" stroke-dasharray="${frac-gap} ${100-frac+gap}" stroke-dashoffset="-${off}" />`:''}).join('');
  let legend=statuses.map((s,i)=>i===4&&!nums[i]?'':btn('<i class="dot" style="background:'+colors[i]+'"></i>'+s+'<b>'+nums[i]+'</b><small>'+rate(nums[i],total)+'</small>',"go(4,'"+s+"')")).join('');
@@ -329,7 +404,7 @@ function overview(){
 let remembered="",kind=4;
 function options(list,value){return list.map(x=>'<option '+(value===x?'selected':'')+'>'+esc(x)+'</option>').join('')}
 function table(k){
- kind=k;let cc=k>=4,filters=cc?(k===5?['All requests','Open','Provisional','Possible','Unmatched']:['All results','Aligned',...statuses,'Open','Selected']):['All products','With WBS','No WBS','Missing device','Flagged'];
+ kind=k;let cc=k>=4,filters=cc?(k===5?['All requests','Open','Provisional','Possible','Unmatched']:['All results','Aligned',...statuses,'Open','Selected']):['All products','With WBS','No WBS','Missing device','Missing CSOW','Flagged'];
  let allT=distinct(S.links.map(c=>c.tower).filter(Boolean)).sort();
  return `<section class="card table"><div class="flex tools"><h2>${cc?(k===5?'Follow-up list':'Ratecard lines'):k===2?'Product repository':'WBS assignments'}</h2>
  ${page>0&&cc?segments():''}<label class="search">${icon('search')}<input id="query" value="${esc(search)}" type="search" placeholder="Search products or IDs" aria-label="Search" oninput="search=this.value;offset=0;refresh()"></label>
@@ -345,16 +420,16 @@ function refresh(){
  if(cc){
  if(positive&&!(Number(x.qty)>0)||tower&&tower!==x.tower||kind===5&&!todo(x))return false;
  if(f&&!(f===statuses[x.status]||f==='Open'&&x.idx<0||f==='Aligned'&&x.idx>=0||f==='Selected'&&picked.has(i)))return false;
- }else if(f&&!(f==='With WBS'&&x.v[24]||f==='No WBS'&&!x.v[24]||f==='Missing device'&&!x.v[3]||f==='Flagged'&&x.issue))return false;
+ }else if(f&&!(f==='With WBS'&&x.v[24]||f==='No WBS'&&!x.v[24]||f==='Missing device'&&!x.v[3]||f==='Missing CSOW'&&!x.v[25]||f==='Flagged'&&x.issue))return false;
  return !search||norm(cc?[x.track,x.tower,x.device,x.product,x.ref,...(S.master[x.idx]?.v||[])].join(' '):x.v.join(' ')).includes(norm(search))
  });
  let size=page?limit:6;offset=Math.min(offset,Math.floor(Math.max(0,rows.length-1)/size)*size);
  let filtered=rows.filter(([c])=>c.idx>=0),all=filtered.length&&filtered.every(([,i])=>picked.has(i));
  let check=cc&&kind!==5;
- let headers=cc?['Tower','Track','Device ID','Qty','Match','Status']:kind===2?['Product','Device ID','Company','Project','Plant','WBS element']:['Product','Project','Plant','Selected WBS','Rule','Validation'];
+ let headers=cc?['Tower','Track','Device ID','Qty','Match','Status']:kind===2?['Product','Device ID','Company','Project','Plant','WBS element','CSOW']:['Product','Project','Plant','Selected WBS','Rule','Validation'];
  let cells=rows.slice(offset,offset+size).map(([x,i])=>{
  let v=cc?S.master[x.idx]?.v:x.v,cell=(s)=>'<td>'+esc(str(s)||'—')+'</td>',name=(n,sub='')=>'<td><div class="cut" title="'+esc(n)+'"><b>'+esc(n)+'</b></div>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</td>';
- let data=cc?name(x.tower)+cell(x.track)+cell(x.device||v?.[3])+cell(x.qty)+cell(x.score?x.score+'%':'—')+'<td>'+badge(statuses[x.status],tints[x.status])+'</td>':name(v[4],kind===3?v[3]:v[0])+(kind===2?cell(v[3])+cell(v[15]):'')+cell(v[6])+cell(v[26])+cell(v[24])+(kind===3?cell(x.method)+'<td>'+badge(!v[24]?'Missing':x.issue?.includes('WBS plant')?'Check plant':'Assigned',!v[24]?'warn':x.issue?.includes('WBS plant')?'bad':'good')+'</td>':'');
+ let data=cc?name(x.tower)+cell(x.track)+cell(x.device||v?.[3])+cell(x.qty)+cell(x.score?x.score+'%':'—')+'<td>'+badge(statuses[x.status],tints[x.status])+'</td>':name(v[4],kind===3?v[3]:v[0])+(kind===2?cell(v[3])+cell(v[15]):'')+cell(v[6])+cell(v[26])+cell(v[24])+(kind===2?cell(v[25]):'')+(kind===3?cell(x.method)+'<td>'+badge(!v[24]?'Missing':x.issue?.includes('WBS plant')?'Check plant':'Assigned',!v[24]?'warn':x.issue?.includes('WBS plant')?'bad':'good')+'</td>':'');
  let fn='detail('+i+','+cc+')';
  return '<tr onclick="'+fn+'">'+(check?'<td onclick="event.stopPropagation()"><input type="checkbox" aria-label="Include line '+(i+1)+'" onchange="togglePick('+i+',this.checked)" '+(picked.has(i)?'checked ':'')+(x.idx<0?'disabled':'')+'></td>':'')+data+'<td>'+ib('right','View details','event.stopPropagation();'+fn)+'</td></tr>'
  }).join('');
@@ -369,7 +444,7 @@ function detail(i,cc){
  let c=cc?S.links[i]:null,x=cc?S.master[c.idx]:S.master[i],v=x?.v;
  const item=(k,t)=>'<div class="item"><small>'+esc(k)+'</small><span>'+esc(str(t)||'—')+'</span></div>';
  let html=c?badge(statuses[c.status],tints[c.status])+item('CC line',c.ref)+item('Tower',c.tower)+item('CC device',c.device)+item('CC product',c.product)+item('Reason',c.reason):'';
- if(v)html+=item('Product',v[4])+item('Device',v[3])+item('Company / plant',v[15]+' / '+v[26])+item('Project',v[6])+item('WBS',v[24])+item('Selection',x.method)+item('Validation',x.issue||'Check HRQ values')+item('Source',x.ref);
+ if(v)html+=item('Product',v[4])+item('Device',v[3])+item('Company / plant',v[15]+' / '+v[26])+item('Project',v[6])+item('WBS',v[24])+item('CSOW',v[25])+item('CSOW source',x.csowSource||'Master')+item('Selection',x.method)+item('Validation',x.issue||'Check HRQ values')+item('Source',x.ref);
  if(c){
  let assigned=new Set(S.links.filter(t=>t!==c).map(t=>t.idx));
  let candidates=S.master.map((p,j)=>j).filter(j=>{let t=S.master[j].v;return !assigned.has(j)&&same(t[0],c.bp)&&(!c.co||same(t[15],c.co))&&(!c.proj||code(t[6])===code(c.proj))&&(!c.device||same(c.device,t[3]))});
@@ -381,13 +456,22 @@ function detail(i,cc){
 function decide(i){let c=S.links[i],j=+$('candidate').value;c.idx=j;c.status=j>=0?4:3;c.reason=j>=0?'Confirmed in workspace':'Unlinked in workspace';c.score=0;if(j>=0)picked.add(i);else picked.delete(i);log(c.ref+' · '+c.reason+(j>=0?' · '+S.master[j].v[4]:''));$('modal').close();render();notify('Decision saved in this session')}
 function loadScreen(){
  let tabs=[0,1].map((x)=>btn(['Existing master','SAP exports'][x],'method='+x+';render()','',method===x?'on':'')).join('');
- let hint=['33-column SOM Excel workbook','Add Tower and Track from CC','Billing headers','Billing items','Sales document items','Billable WBS elements','Project definitions'];
- let cards=(method?[2,3,4,5,6,1]:[0,1]).map(i=>{let u=uploads[i],required=[0,2,3].includes(i);
- return `<div class="upload ${u?'ok':''}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');readInput(${i},event.dataTransfer.files[0])"><span class="box ${u?'good':''}">${icon(u?'check':'upload')}</span><div class="grow"><h3>${names[i]} ${required?'*':''}</h3><div class="cut dim">${esc(u?u.file:hint[i])}</div><small>${u?count(u.rows.length)+' rows loaded':'Drop .xlsx here or click to browse'}</small></div><input type="file" accept=".xlsx" aria-label="${names[i]}" onchange="readInput(${i},this.files[0])" ${busy?'disabled':''}>${u?ib('close','Remove file','uploads['+i+']=null;render()'):icon('plus')}</div>`}).join('');
- let src=uploads[method?2:0]?.rows||[],customers=distinct(src.map(x=>str(x.bp||x.v?.[0])).filter(Boolean));
- return title('Data upload','Create a new session from your Excel workbooks.')+`<div class="card pad"><div class="line wrap"><div class="segment">${tabs}</div><span class="tag">${icon('lock')} Files stay on this device</span></div><p>${method?'VBRK and VBRP are required. Add VBAP for sales checks and PRPS and PROJ for WBS mapping.':'Use a master with the original 33 headers in order. Add a ratecard to reconcile product lines.'}</p>
- <div class="files">${cards}</div><div class="grid"><label class="field">Sold-to customer<select id="sold" onchange="remembered=this.value">${customers.length===1?'':'<option value="">Select a customer</option>'}${options(customers,remembered)}</select></label><label class="field">Customer name (optional)<input value="${esc(label)}" placeholder="Use workbook name if available" oninput="label=this.value"></label></div>
- <div id="message" class="hint" role="status">${busy?'Reading workbook…':'* Required. A new session replaces the current results. Export your work before continuing.'}</div><div class="line wrap">${btn('Back to overview','go(0)','','plain')}${btn('Generate workspace','generate()','arrow','primary',busy||!customers.length||method&&!uploads[3])}</div></div>`
+ let hint=['33-column SOM Excel workbook','Match Tower and Track','CSOW and invoice checks','Billing items and products','Sales order checks','Billable WBS elements','Project and CSOW mapping'];
+ let cards=(method?[3,6,5,1,2,4]:[0,1]).map(i=>{let u=uploads[i],required=[0,3].includes(i);
+ return `<div class="upload ${u?'ok':''}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');readInput(${i},event.dataTransfer.files[0])"><span class="box ${u?'good':''}">${icon(u?'check':'upload')}</span><div class="grow"><h3>${names[i]} ${required?'*':'<small>Optional</small>'}</h3><div class="cut dim">${esc(u?u.file:hint[i])}</div><small>${u?count(u.rows.length)+' rows loaded':'Drop .xlsx here or click to browse'}</small></div><input type="file" accept=".xlsx" aria-label="${names[i]}" onchange="readInput(${i},this.files[0])" ${busy?'disabled':''}>${u?ib('close','Remove file','uploads['+i+']=null;render()'):icon('plus')}</div>`}).join('');
+ const headers=new Map((uploads[2]?.rows||[]).map(h=>[h.doc,h.bp]));
+ const src=uploads[method?3:0]?.rows||[],buyers=new Map();
+ for(const x of src){
+  const customer=str(method?x.bp||headers.get(x.doc):x.v[0]);
+  if(customer&&!buyers.has(id(customer)))buyers.set(id(customer),customer)
+ }
+ const customers=[...buyers.values()];
+ const uploadNote=method&&src.length&&!customers.length?'No sold-to found. Include Sold-to in VBRP or add VBRK with matching document numbers.':
+  method&&src.length&&!uploads[2]&&!src.some(p=>p.cat)?'Billing category missing or ambiguous. Add VBRK or label the correct column Billing Document Category.':
+  '* Required. Export your work before starting a new session.';
+ return title('Data upload','Create a new session from your Excel workbooks.')+`<div class="card pad"><div class="line wrap"><div class="segment">${tabs}</div><span class="tag">${icon('lock')} Files stay on this device</span></div><p>${method?'Only <b>VBRP</b> is required. Include Sold-to, billing document category and Billing Date. Add PROJ and PRPS for WBS mapping. VBRK and VBAP are optional.':'Use a master with the original 33 headers in order. Add a ratecard to reconcile product lines.'}</p>
+ <div class="files">${cards}</div><div class="grid"><label class="field">Sold-to customer<select id="sold" onchange="remembered=this.value">${customers.length===1?'':'<option value="">Select a customer</option>'}${options(customers,remembered)}</select></label><label class="field">Customer name (optional)<input value="${esc(label)}" placeholder="${method?'Enter the customer name':'Use workbook name if available'}" oninput="label=this.value"></label></div>
+ <div id="message" class="hint" role="status">${busy?'Reading workbook…':uploadNote}</div><div class="line wrap">${btn('Back to overview','go(0)','','plain')}${btn('Generate workspace','generate()','arrow','primary',busy||!customers.length||method&&!uploads[2]&&!src.some(p=>p.cat))}</div></div>`
 }
 async function readInput(i,file){
  if(!file||busy)return;busy=true;let token=version;render();
@@ -405,7 +489,7 @@ function generate(){
  if(str(label))obj.master.forEach(x=>x.v[2]=str(label));
  let rates=(data[1]||[]).filter(x=>same(x.bp,bp));
  if(data[1]&&!rates.length)fail('No ratecard rows match this customer. Check Customer ID.');
- S={...obj,name,bp,links:reconcile(obj.master,rates),files:uploads.filter((u,i)=>u&&(method?i!==0:i<2)).map(u=>u.file).join(', '),demo:false};restart();log((method?'SAP extracts':'Existing master')+' · '+obj.skips.length+' excluded billing lines · '+((data[1]?.length||0)-rates.length)+' other customer ratecard rows');go(0)
+ S={...obj,name,bp,links:reconcile(obj.master,rates),files:uploads.filter((u,i)=>u&&(method?i!==0:i<2)).map(u=>u.file).join(', '),demo:false};restart();if(obj.summary)log(obj.summary);log((method?'SAP extracts':'Existing master')+' · '+obj.skips.length+' excluded billing lines · '+((data[1]?.length||0)-rates.length)+' other customer ratecard rows');go(0)
  }catch(e){$('message').textContent=e.message}
 }
 function exportAllButton(){
@@ -429,13 +513,13 @@ function report(id){return workbook(reportSheets(id))}
 function reportSheets(id){
  let map=new Map();for(let i of picked){let c=S.links[i];if(c.idx>=0)map.set(c.idx,c)}
  const sheets=[],add=(name,data)=>sheets.push({name,data,widths:data[0].map((h,i)=>Math.max(14,Math.min(54,Math.max(...data.slice(0,1000).map(r=>str(r[i]).length+5)))))});
- let output=[schema],audit=[['Output row','Product','Project','Plant','WBS','WBS method','WBS plant','Warnings','Source','Billing items','VBRK rows','VBAP rows','PRPS row','PROJ row','CC line','Match']];
+ let output=[schema],audit=[['Output row','Product','Project','Plant','WBS','WBS method','WBS plant','Warnings','Source','Billing items','VBRK rows','VBAP rows','PRPS row','PROJ row','CC line','Match','CSOW source']];
  function appendProduct(x,c){
  let v=x?[...x.v]:Array(schema.length).fill('');
  // For unlinked lines retain only fields supplied by CC. Never use a suggested SAP product.
  if(!x)Object.assign(v,{0:c.bp,3:c.device,4:c.product,15:c.co??''});
  if(c){[c.tower,c.track,...c.attrs].forEach((val,j)=>{if(str(val))v[7+j]=val});if(c.model)v[14]=c.model}
- output.push(v);audit.push([output.length,v[4],v[6],v[26],v[24],x?.method,x?.wplant,x?x.issue:c.reason,x?.ref,x?.docs,x?.header,x?.sales,x?.src,x?.project,c?.ref,c?statuses[c.status]:''])
+ output.push(v);audit.push([output.length,v[4],v[6],v[26],v[24],x?.method,x?.wplant,x?x.issue:c.reason,x?.ref,x?.docs,x?.header,x?.sales,x?.src,x?.project,c?.ref,c?statuses[c.status]:'',x?.csowSource||''])
  }
  if(id==='all'){
    S.links.forEach(c=>appendProduct(S.master[c.idx],c));
@@ -467,7 +551,7 @@ function reportSheets(id){
  if(id==='aligned'){
  if(S.skips.length)add('Excluded billing',[['Source row','Document / item','Reason'],...S.skips]);
  add('Session',[['Time','Activity'],...logs]);
- add('Notes',[['Scope','Details'],['Customer',S.name+' / '+S.bp],['Input',S.demo?'Synthetic demonstration':S.files||'Local Excel files'],['Validation','Preliminary only. Confirm HRQ values, classification and missing fields before migration.'],['Selection','Only selected mappings are overlaid. Existing master values are retained when no CC value was supplied.'],['WBS','For SAP exports use billable level 3 before level 1, then plant for ties.'],['Dates','Ambiguous numeric dates are checked in both orders. Conflicting partner values remain blank.']])
+ add('Notes',[['Scope','Details'],['Customer',S.name+' / '+S.bp],['Input',S.demo?'Synthetic demonstration':S.files||'Local Excel files'],...(S.summary?[['Billing',S.summary],['Coverage',S.guidance||'See source references and audit warnings.']]:[]),['Validation','Preliminary only. Confirm HRQ values, classification and missing fields before migration.'],['Selection','Only selected mappings are overlaid. Existing master values are retained when no CC value was supplied.'],['WBS','For SAP exports use billable level 3 before level 1, then plant for ties.'],['Dates','Ambiguous numeric dates are checked in both orders. Conflicting partner values remain blank.']])
  }
  return sheets
 }

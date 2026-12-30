@@ -1,4 +1,4 @@
-"""Launch SOM Studio V3 from the repository's original Streamlit entry point."""
+"""Launch SOM Studio V4 from the repository's original Streamlit entry point."""
 from pathlib import Path
 from runpy import run_path
 
